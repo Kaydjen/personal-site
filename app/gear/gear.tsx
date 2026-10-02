@@ -36,7 +36,7 @@ const specs = [
   },
   {
     name: "Storage",
-    value: "1 TB (2 × NVMe SSD Samsung по 512 GB)",
+    value: "1 TB (2 × NVMe SSD Samsung 512 GB)",
   },
   {
     name: "Audio",
