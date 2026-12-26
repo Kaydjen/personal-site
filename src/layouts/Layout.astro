@@ -1,0 +1,27 @@
+---
+import { Font } from 'astro:assets';
+import '../styles/global.css';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/favicon.ico" />
+    <title>₍^..^₎⟆</title>
+    <meta
+      name="description"
+      content="A small corner of the web shaped by the things I build, listen to, read, and care about ₍^..^₎⟆ "
+    />
+    <meta property="og:title" content="₍^..^₎⟆" />
+    <meta
+      property="og:description"
+      content="A small corner of the web shaped by the things I build, listen to, read, and care about ₍^..^₎⟆ "
+    />
+    <Font cssVariable="--font-source-code-pro" preload />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
