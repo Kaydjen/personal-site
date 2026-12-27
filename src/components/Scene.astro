@@ -2,7 +2,7 @@
 // Dark room and night view as pictures (outdoor -> snow slot -> room) in one 1440x900 plane, "slice" fit.
 // The pictures are rendered from outdoor.svg and room.svg: live SVG is redrawn on every frame of the
 // camera move and makes it stutter.
-import WallText from './WallText.astro';
+import WallPictures from './WallPictures.astro';
 
 // room-1920.avif is the picture for a plane 1920 px wide. One picture pixel per screen pixel at rest:
 // a larger picture is decoded again when the move starts.
@@ -18,7 +18,7 @@ const srcset = (layer: string) =>
     <img class="layer-outdoor" data-layer="outdoor" srcset={srcset('outdoor')} sizes="max(100vw, 160vh)" alt="" />
     <canvas class="layer-snow-slot" data-layer="snow" width="660" height="450" aria-hidden="true"></canvas>
     <img class="layer-room" data-layer="room" srcset={srcset('room')} sizes="max(100vw, 160vh)" alt="" />
-    <WallText />
+    <WallPictures />
   </div>
 </div>
 
@@ -95,7 +95,7 @@ const srcset = (layer: string) =>
     let transitioning = false;
     let resumeTimer = 0;
 
-    const shouldRun = () => !document.hidden && location.hash !== '#site' && !transitioning;
+    const shouldRun = () => !document.hidden && !location.hash && !transitioning;
 
     const step = (now: number) => {
       if (!shouldRun()) {
@@ -174,7 +174,6 @@ const srcset = (layer: string) =>
     container-type: size;
     width: 100%;
     height: 100%;
-    overflow: hidden;
     background: #040405;
   }
 

@@ -2,7 +2,7 @@
   --background: #171717;
   --foreground: #ffffff;
   --muted: #b8b8b8;
-  --accent: #e89b3c;
+  --accent: #b3203f;
 }
 
 *,
@@ -47,15 +47,30 @@ main.scene {
   background: var(--background);
 }
 
-/* The camera moves into the projected picture while #site is the address; Back moves it out.
-   The picture centre is 171 units right of the 1440x900 plane centre. The origin that brings it
-   to the screen centre is 171 * k / (k - 1) = 271.6 units (0.1886 of the plane width) for k = 2.7. */
+/* The camera moves into a canvas on the wall while its tab is the address; Back moves it out.
+   --shift: from the centre of the 1440x900 plane to the centre of the canvas, as a part of the
+   plane width; all canvases are at the middle height. */
 main.scene > .scene-frame {
-  transform-origin: calc(50% + 0.1886 * max(100vw, 160dvh)) 50%;
   transition: transform 1s cubic-bezier(0.6, 0, 0.2, 1);
   will-change: transform;
 }
 
-main.scene:target > .scene-frame {
-  transform: scale(2.7);
+body:has(.tab:target) .scene-frame {
+  transform: translateX(calc(-2.7 * var(--shift) * max(100vw, 160dvh))) scale(2.7);
+}
+
+body:has(#projects:target) {
+  --shift: calc(-39.375 / 1440);
+}
+
+body:has(#music:target) {
+  --shift: calc(100.875 / 1440);
+}
+
+body:has(#about:target) {
+  --shift: calc(241.125 / 1440);
+}
+
+body:has(#dialog:target) {
+  --shift: calc(381.375 / 1440);
 }

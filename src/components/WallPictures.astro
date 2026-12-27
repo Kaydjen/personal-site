@@ -1,0 +1,56 @@
+---
+// Links over the four canvases of the back wall. The canvases, their words and the unlit LED strips
+// on their sides are drawn in room.svg; here is only the light of a strip, shown on hover.
+// They lie in the 1440x900 plane of Scene.astro: 1 scene unit = 100cqw / 1440.
+import { tabs } from '../data/tabs';
+
+// lights-<canvas>-<plane width>.webp: the lit strip and its light on the wall
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/scene/lights-*.webp', { eager: true });
+const srcset = (canvas: number) =>
+  [1920, 3840]
+    .map((plane) => files[`../assets/scene/lights-${canvas}-${plane}.webp`].default)
+    .map((image) => `${image.src} ${image.width}w`)
+    .join(', ');
+---
+
+<nav aria-label="Sections">
+  {tabs.map((tab, i) => (
+    <a href={`#${tab.id}`} aria-label={tab.label} style={`--i: ${i}`}>
+      <img class="lights" srcset={srcset(i)} sizes="calc(0.2127 * max(100vw, 160vh))" alt="" />
+    </a>
+  ))}
+</nav>
+
+<style>
+  nav {
+    --unit: calc(100cqw / 1440);
+  }
+
+  /* Canvas: x 617.5 + 140.25 * i, y 279..621, 126.25 wide */
+  a {
+    position: absolute;
+    left: calc((617.5 + 140.25 * var(--i)) * var(--unit));
+    top: calc(279 * var(--unit));
+    width: calc(126.25 * var(--unit));
+    height: calc(342 * var(--unit));
+    outline: none;
+  }
+
+  /* The light reaches 90 units around the canvas. Only opacity changes, so nothing is redrawn
+     during the camera move. */
+  .lights {
+    position: absolute;
+    top: calc(-90 * var(--unit));
+    left: calc(-90 * var(--unit));
+    width: calc(306.25 * var(--unit));
+    height: calc(522 * var(--unit));
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.45s;
+  }
+
+  a:hover .lights,
+  a:focus-visible .lights {
+    opacity: 1;
+  }
+</style>
