@@ -1,12 +1,12 @@
 ---
 // Text projected on the back wall. The text itself lives in src/content/wall.md.
-// The plane repeats the SVG layers' "slice" fit, so 1 scene unit = 100cqw / 1440.
+// It lies in the 1440x900 plane of Scene.astro: 1 scene unit = 100cqw / 1440.
 import { Content } from '../content/wall.md';
 
 const menu = ['projects', 'music', 'about me'];
 ---
 
-<div class="wall-plane">
+<div>
   <div class="wall-text">
     <Content />
     <nav>
@@ -16,18 +16,6 @@ const menu = ['projects', 'music', 'about me'];
 </div>
 
 <style>
-  .wall-plane {
-    position: absolute;
-    z-index: 4;
-    top: 50%;
-    left: 50%;
-    width: max(100cqw, 160cqh);
-    aspect-ratio: 1440 / 900;
-    transform: translate(-50%, -50%);
-    container-type: inline-size;
-    pointer-events: none;
-  }
-
   /* Projected frame: x 617.5..1164.5, y 279..621 */
   .wall-text {
     --unit: calc(100cqw / 1440);
@@ -44,11 +32,6 @@ const menu = ['projects', 'music', 'about me'];
     font-size: calc(17 * var(--unit));
     line-height: 1.65;
     color: #b4bdca;
-    text-shadow: 0 0 calc(9 * var(--unit)) rgb(176 196 224 / 0.28);
-  }
-
-  .wall-text :global(*) {
-    pointer-events: auto;
   }
 
   .wall-text :global(h1) {
