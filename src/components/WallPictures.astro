@@ -1,6 +1,6 @@
 ---
 // Links over the four canvases of the back wall, and the fir garland on them: always there, its
-// lights come on on hover, then light runs down the word. The canvases and their words are drawn in room.svg.
+// lights come on on hover. The canvases and their words are drawn in room.svg.
 // They lie in the 1440x900 plane of Scene.astro: 1 scene unit = 100cqw / 1440.
 import { tabs } from '../data/tabs';
 
@@ -13,14 +13,6 @@ const srcset = (canvas: number, group: number) =>
     .map((plane) => file(`-${canvas}-${group}-${plane}`))
     .map((image) => `${image.src} ${image.width}w`)
     .join(', ');
-
-// word-<canvas>-<band>-<plane width>.webp: the lit word in five soft bands, top to bottom
-const words = import.meta.glob<{ default: ImageMetadata }>('../assets/scene/words/*.webp', { eager: true });
-const wordSrcset = (canvas: number, band: number) =>
-  [1920, 3840]
-    .map((plane) => words[`../assets/scene/words/word-${canvas}-${band}-${plane}.webp`].default)
-    .map((image) => `${image.src} ${image.width}w`)
-    .join(', ');
 ---
 
 <nav aria-label="Sections">
@@ -31,15 +23,6 @@ const wordSrcset = (canvas: number, band: number) =>
         <span class="light" style={`--g: ${group}`}>
           <img srcset={srcset(i, group)} sizes="calc(0.2127 * max(100vw, 160vh))" alt="" />
         </span>
-      ))}
-      {[0, 1, 2, 3, 4].map((band) => (
-        <img
-          class="word"
-          style={`--b: ${band}`}
-          srcset={wordSrcset(i, band)}
-          sizes="calc(0.0877 * max(100vw, 160vh))"
-          alt=""
-        />
       ))}
     </a>
   ))}
@@ -89,35 +72,16 @@ const wordSrcset = (canvas: number, band: number) =>
     height: 100%;
   }
 
-  /* The groups come on one after another and twinkle, each at its own pace, when the word is lit */
+  /* The groups come on one after another, then twinkle, each at its own pace */
   a:hover .light,
   a:focus-visible .light {
     opacity: 1;
     transition: opacity 0.3s calc(var(--g) * 0.13s);
   }
 
-  a:hover .light img,
-  a:focus-visible .light img {
-    animation: twinkle calc(2.3s + var(--g) * 0.45s) calc(1.6s + var(--g) * 0.35s) ease-in-out infinite alternate;
-  }
-
-  /* 36 units high, 249 below the top of the canvas */
-  .word {
-    position: absolute;
-    left: 0;
-    top: calc(249 * var(--unit));
-    width: 100%;
-    height: calc(36 * var(--unit));
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.4s;
-  }
-
-  /* The garland is lit at 0.7s; the eye needs about 0.1-0.2s to go down to the word */
-  a:hover .word,
-  a:focus-visible .word {
-    opacity: 1;
-    transition: opacity 0.4s calc(0.8s + var(--b) * 0.1s);
+  a:hover img,
+  a:focus-visible img {
+    animation: twinkle calc(2.3s + var(--g) * 0.45s) calc(0.9s + var(--g) * 0.35s) ease-in-out infinite alternate;
   }
 
   @keyframes twinkle {
