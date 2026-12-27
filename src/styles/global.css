@@ -46,3 +46,16 @@ main.scene {
   overflow: hidden;
   background: var(--background);
 }
+
+/* The camera moves into the projected picture while #site is the address; Back moves it out.
+   The picture centre is 171 units right of the 1440x900 plane centre. The origin that brings it
+   to the screen centre is 171 * k / (k - 1) = 271.6 units (0.1886 of the plane width) for k = 2.7. */
+main.scene > .scene-frame {
+  transform-origin: calc(50% + 0.1886 * max(100vw, 160dvh)) 50%;
+  transition: transform 1s cubic-bezier(0.6, 0, 0.2, 1);
+  will-change: transform;
+}
+
+main.scene:target > .scene-frame {
+  transform: scale(2.7);
+}

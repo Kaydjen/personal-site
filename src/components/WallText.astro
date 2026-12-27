@@ -2,11 +2,16 @@
 // Text projected on the back wall. The text itself lives in src/content/wall.md.
 // The plane repeats the SVG layers' "slice" fit, so 1 scene unit = 100cqw / 1440.
 import { Content } from '../content/wall.md';
+
+const menu = ['projects', 'music', 'about me'];
 ---
 
 <div class="wall-plane">
   <div class="wall-text">
     <Content />
+    <nav>
+      {menu.map((label) => <a href="#site">{label}</a>)}
+    </nav>
   </div>
 </div>
 
@@ -51,5 +56,22 @@ import { Content } from '../content/wall.md';
     font-weight: 500;
     line-height: 1.3;
     color: #dde4ee;
+  }
+
+  nav {
+    display: flex;
+    gap: calc(32 * var(--unit));
+    margin-top: calc(14 * var(--unit));
+    color: #dde4ee;
+  }
+
+  a {
+    transition: color 0.2s;
+  }
+
+  a:hover,
+  a:focus-visible {
+    color: var(--accent);
+    outline: none;
   }
 </style>
