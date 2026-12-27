@@ -269,13 +269,6 @@
         <rect x="902" y="284" width="126.25" height="342" />
         <rect x="1042.25" y="284" width="126.25" height="342" />
       </g>
-      <!-- Unlit LED strip on the side faces -->
-      <g fill="none" stroke="#16171b" stroke-width="1">
-        <rect x="617" y="278.5" width="127.25" height="343" />
-        <rect x="757.25" y="278.5" width="127.25" height="343" />
-        <rect x="897.5" y="278.5" width="127.25" height="343" />
-        <rect x="1037.75" y="278.5" width="127.25" height="343" />
-      </g>
       <image href="pictures.webp" x="617.5" y="279" width="547" height="342" preserveAspectRatio="none" clip-path="url(#canvases-cut)" />
       <g fill="none" stroke="#000000" stroke-opacity="0.55" stroke-width="1">
         <rect x="617.5" y="279" width="126.25" height="342" />

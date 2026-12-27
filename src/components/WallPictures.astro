@@ -1,22 +1,29 @@
 ---
-// Links over the four canvases of the back wall. The canvases, their words and the unlit LED strips
-// on their sides are drawn in room.svg; here is only the light of a strip, shown on hover.
+// Links over the four canvases of the back wall, and the fir garland on them: always there, its
+// lights come on on hover. The canvases and their words are drawn in room.svg.
 // They lie in the 1440x900 plane of Scene.astro: 1 scene unit = 100cqw / 1440.
 import { tabs } from '../data/tabs';
 
-// lights-<canvas>-<plane width>.webp: the lit strip and its light on the wall
-const files = import.meta.glob<{ default: ImageMetadata }>('../assets/scene/lights-*.webp', { eager: true });
-const srcset = (canvas: number) =>
+// garland.webp: the unlit garland. garland-<canvas>-<group>-<plane width>.webp: the light of one
+// group of bulbs, on the bulbs, the wall and the canvas
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/scene/lights/*.webp', { eager: true });
+const file = (name: string) => files[`../assets/scene/lights/garland${name}.webp`].default;
+const srcset = (canvas: number, group: number) =>
   [1920, 3840]
-    .map((plane) => files[`../assets/scene/lights-${canvas}-${plane}.webp`].default)
+    .map((plane) => file(`-${canvas}-${group}-${plane}`))
     .map((image) => `${image.src} ${image.width}w`)
     .join(', ');
 ---
 
 <nav aria-label="Sections">
+  <img class="unlit" src={file('').src} alt="" />
   {tabs.map((tab, i) => (
     <a href={`#${tab.id}`} aria-label={tab.label} style={`--i: ${i}`}>
-      <img class="lights" srcset={srcset(i)} sizes="calc(0.2127 * max(100vw, 160vh))" alt="" />
+      {[0, 1, 2, 3].map((group) => (
+        <span class="light" style={`--g: ${group}`}>
+          <img srcset={srcset(i, group)} sizes="calc(0.2127 * max(100vw, 160vh))" alt="" />
+        </span>
+      ))}
     </a>
   ))}
 </nav>
@@ -24,6 +31,16 @@ const srcset = (canvas: number) =>
 <style>
   nav {
     --unit: calc(100cqw / 1440);
+  }
+
+  /* 60 units around the row of canvases */
+  .unlit {
+    position: absolute;
+    left: calc(557.5 * var(--unit));
+    top: calc(219 * var(--unit));
+    width: calc(667 * var(--unit));
+    height: calc(462 * var(--unit));
+    pointer-events: none;
   }
 
   /* Canvas: x 617.5 + 140.25 * i, y 279..621, 126.25 wide */
@@ -36,21 +53,45 @@ const srcset = (canvas: number) =>
     outline: none;
   }
 
-  /* The light reaches 90 units around the canvas. Only opacity changes, so nothing is redrawn
-     during the camera move. */
-  .lights {
+  /* The light reaches 90 units around the canvas and ends 190 units below its top.
+     Only opacity changes, so nothing is redrawn during the camera move. */
+  .light {
     position: absolute;
     top: calc(-90 * var(--unit));
     left: calc(-90 * var(--unit));
     width: calc(306.25 * var(--unit));
-    height: calc(522 * var(--unit));
+    height: calc(280 * var(--unit));
     pointer-events: none;
     opacity: 0;
-    transition: opacity 0.45s;
+    transition: opacity 0.4s;
   }
 
-  a:hover .lights,
-  a:focus-visible .lights {
+  .light img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* The groups come on one after another, then twinkle, each at its own pace */
+  a:hover .light,
+  a:focus-visible .light {
     opacity: 1;
+    transition: opacity 0.3s calc(var(--g) * 0.13s);
+  }
+
+  a:hover img,
+  a:focus-visible img {
+    animation: twinkle calc(2.3s + var(--g) * 0.45s) calc(0.9s + var(--g) * 0.35s) ease-in-out infinite alternate;
+  }
+
+  @keyframes twinkle {
+    0%,
+    35% {
+      opacity: 1;
+    }
+
+    100% {
+      opacity: 0.45;
+    }
   }
 </style>
