@@ -16,11 +16,156 @@ const srcset = (layer: string) =>
 <div class="scene-frame">
   <div class="scene-plane">
     <img class="layer-outdoor" data-layer="outdoor" srcset={srcset('outdoor')} sizes="max(100vw, 160vh)" alt="" />
-    <div class="layer-snow-slot" data-layer="snow" aria-hidden="true"></div>
+    <canvas class="layer-snow-slot" data-layer="snow" width="660" height="450" aria-hidden="true"></canvas>
     <img class="layer-room" data-layer="room" srcset={srcset('room')} sizes="max(100vw, 160vh)" alt="" />
     <WallText />
   </div>
 </div>
+
+<script>
+  const canvas = document.querySelector<HTMLCanvasElement>('.layer-snow-slot');
+  const frame = document.querySelector<HTMLElement>('.scene-frame');
+  const ctx = canvas?.getContext('2d');
+
+  if (canvas && ctx) {
+    const W = 660;
+    const H = 450;
+    const TAU = Math.PI * 2;
+
+    interface Flake {
+      x: number;
+      y: number;
+      r: number;
+      vy: number;
+      vx: number;
+      phase: number;
+      swayAmp: number;
+      swayFreq: number;
+    }
+
+    const layerSpecs = [
+      { count: 44, rMin: 0.7, rMax: 1.1, vyMin: 12, vyMax: 20, vx: -4, amp: 5, fill: 'rgba(220, 230, 245, 0.22)' },
+      { count: 36, rMin: 1.15, rMax: 1.75, vyMin: 22, vyMax: 34, vx: -7, amp: 8, fill: 'rgba(220, 230, 245, 0.42)' },
+      { count: 22, rMin: 1.8, rMax: 2.5, vyMin: 36, vyMax: 52, vx: -11, amp: 11, fill: 'rgba(220, 230, 245, 0.64)' },
+    ];
+
+    const rand = (min: number, max: number) => min + Math.random() * (max - min);
+    const layers = layerSpecs.map((spec) => ({
+      fill: spec.fill,
+      flakes: Array.from({ length: spec.count }, (): Flake => ({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: rand(spec.rMin, spec.rMax),
+        vy: rand(spec.vyMin, spec.vyMax),
+        vx: spec.vx + rand(-2, 2),
+        phase: Math.random() * TAU,
+        swayAmp: rand(spec.amp * 0.5, spec.amp),
+        swayFreq: rand(0.45, 1.05),
+      })),
+    }));
+
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const pw = Math.max(W, Math.min(W * 2, Math.round(rect.width * dpr)));
+      const ph = Math.max(H, Math.min(H * 2, Math.round(rect.height * dpr)));
+      if (canvas.width !== pw || canvas.height !== ph) {
+        canvas.width = pw;
+        canvas.height = ph;
+      }
+      ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+    };
+
+    const draw = () => {
+      ctx.clearRect(0, 0, W, H);
+      for (const layer of layers) {
+        ctx.fillStyle = layer.fill;
+        ctx.beginPath();
+        for (const f of layer.flakes) {
+          ctx.moveTo(f.x + f.r, f.y);
+          ctx.arc(f.x, f.y, f.r, 0, TAU);
+        }
+        ctx.fill();
+      }
+    };
+
+    let rafId = 0;
+    let lastTime = 0;
+    let elapsed = 0;
+    let transitioning = false;
+    let resumeTimer = 0;
+
+    const shouldRun = () => !document.hidden && location.hash !== '#site' && !transitioning;
+
+    const step = (now: number) => {
+      if (!shouldRun()) {
+        rafId = 0;
+        return;
+      }
+      const dt = lastTime ? Math.min((now - lastTime) / 1000, 0.05) : 0;
+      lastTime = now;
+      elapsed += dt;
+
+      for (const layer of layers) {
+        for (const f of layer.flakes) {
+          f.y += f.vy * dt;
+          f.x += (f.vx + Math.sin(elapsed * f.swayFreq + f.phase) * f.swayAmp) * dt;
+          if (f.y > H + f.r) {
+            f.y = -f.r;
+            f.x = Math.random() * W;
+          }
+          if (f.x < -f.r) f.x += W + f.r * 2;
+          else if (f.x > W + f.r) f.x -= W + f.r * 2;
+        }
+      }
+
+      draw();
+      rafId = requestAnimationFrame(step);
+    };
+
+    const syncState = () => {
+      if (shouldRun()) {
+        if (!rafId) {
+          lastTime = 0;
+          rafId = requestAnimationFrame(step);
+        }
+      } else if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
+    const pauseForTransition = () => {
+      transitioning = true;
+      window.clearTimeout(resumeTimer);
+      syncState();
+      resumeTimer = window.setTimeout(() => {
+        transitioning = false;
+        syncState();
+      }, 1100);
+    };
+
+    const onTransitionEnd = (event: TransitionEvent) => {
+      if (event.target !== frame || event.propertyName !== 'transform') return;
+      transitioning = false;
+      window.clearTimeout(resumeTimer);
+      syncState();
+    };
+
+    resize();
+    draw();
+    syncState();
+
+    window.addEventListener('resize', () => {
+      resize();
+      draw();
+    });
+    window.addEventListener('hashchange', pauseForTransition);
+    document.addEventListener('visibilitychange', syncState);
+    frame?.addEventListener('transitionend', onTransitionEnd);
+    frame?.addEventListener('transitioncancel', onTransitionEnd);
+  }
+</script>
 
 <style>
   .scene-frame {
@@ -51,9 +196,14 @@ const srcset = (layer: string) =>
   }
 
   /* Only the part behind the window: x 0..660, y 240..690 */
-  .scene-plane > .layer-outdoor {
+  .scene-plane > .layer-outdoor,
+  .scene-plane > .layer-snow-slot {
     top: calc(100% * 240 / 900);
     width: calc(100% * 660 / 1440);
     height: calc(100% * 450 / 900);
+  }
+
+  .scene-plane > .layer-snow-slot {
+    pointer-events: none;
   }
 </style>
