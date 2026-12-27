@@ -1,0 +1,55 @@
+---
+// Text projected on the back wall. The text itself lives in src/content/wall.md.
+// The plane repeats the SVG layers' "slice" fit, so 1 scene unit = 100cqw / 1440.
+import { Content } from '../content/wall.md';
+---
+
+<div class="wall-plane">
+  <div class="wall-text">
+    <Content />
+  </div>
+</div>
+
+<style>
+  .wall-plane {
+    position: absolute;
+    z-index: 4;
+    top: 50%;
+    left: 50%;
+    width: max(100cqw, 160cqh);
+    aspect-ratio: 1440 / 900;
+    transform: translate(-50%, -50%);
+    container-type: inline-size;
+    pointer-events: none;
+  }
+
+  /* Projected frame: x 617.5..1164.5, y 279..621 */
+  .wall-text {
+    --unit: calc(100cqw / 1440);
+    position: absolute;
+    left: calc(617.5 * var(--unit));
+    top: calc(279 * var(--unit));
+    width: calc(547 * var(--unit));
+    height: calc(342 * var(--unit));
+    padding: 0 calc(48 * var(--unit));
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: calc(18 * var(--unit));
+    font-size: calc(17 * var(--unit));
+    line-height: 1.65;
+    color: #b4bdca;
+    text-shadow: 0 0 calc(9 * var(--unit)) rgb(176 196 224 / 0.28);
+  }
+
+  .wall-text :global(*) {
+    pointer-events: auto;
+  }
+
+  .wall-text :global(h1) {
+    font-size: calc(28 * var(--unit));
+    font-weight: 500;
+    line-height: 1.3;
+    color: #dde4ee;
+  }
+</style>

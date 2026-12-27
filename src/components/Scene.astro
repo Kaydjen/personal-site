@@ -1,8 +1,12 @@
 ---
-// Layered atmospheric scene prototype (outdoor -> snow slot -> room)
+// Layered dark room + night outdoor scene (outdoor -> snow slot -> room)
+// 1-point perspective geometry:
+// VP = (617.5, 358), 3.20m x 5.20m back wall, square corner window in 0.60m thick walls.
+import figure from '../assets/scene/figure.webp';
+import WallText from './WallText.astro';
 ---
 
-{/* Placeholder inline SVG layers; replace with <Picture formats={['avif', 'webp']} /> from src/assets/scene/ when final artwork is ready. */}
+{/* Inline SVG layers; replace with <Picture formats={['avif', 'webp']} /> from src/assets/scene/ when final artwork is ready. */}
 <div class="scene-frame">
   <svg
     class="scene-layer layer-outdoor"
@@ -12,48 +16,79 @@
     aria-hidden="true"
   >
     <defs>
-      <linearGradient id="outdoor-sky" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#08090b" />
-        <stop offset="55%" stop-color="#101216" />
-        <stop offset="100%" stop-color="#191b20" />
+      <linearGradient id="night-sky" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#060709" />
+        <stop offset="28%" stop-color="#0b0d12" />
+        <stop offset="44%" stop-color="#141820" />
+        <stop offset="58%" stop-color="#0e1117" />
+        <stop offset="100%" stop-color="#07080a" />
       </linearGradient>
-      <linearGradient id="outdoor-haze" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#20232a" stop-opacity="0" />
-        <stop offset="65%" stop-color="#20232a" stop-opacity="0.32" />
-        <stop offset="100%" stop-color="#16181d" stop-opacity="0.1" />
+
+      <radialGradient id="night-horizon-glow" cx="25%" cy="41%" r="34%">
+        <stop offset="0%" stop-color="#252c38" stop-opacity="0.44" />
+        <stop offset="52%" stop-color="#171c24" stop-opacity="0.2" />
+        <stop offset="100%" stop-color="#0a0c10" stop-opacity="0" />
+      </radialGradient>
+
+      <linearGradient id="night-mist" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#1c222c" stop-opacity="0" />
+        <stop offset="50%" stop-color="#181d26" stop-opacity="0.38" />
+        <stop offset="100%" stop-color="#090b0f" stop-opacity="0.16" />
+      </linearGradient>
+
+      <linearGradient id="night-lower-fade" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#0a0c10" stop-opacity="0" />
+        <stop offset="65%" stop-color="#07090c" stop-opacity="0.72" />
+        <stop offset="100%" stop-color="#050608" stop-opacity="0.96" />
       </linearGradient>
     </defs>
 
-    <rect x="0" y="0" width="1440" height="900" fill="url(#outdoor-sky)" />
-    <rect x="0" y="340" width="1440" height="240" fill="url(#outdoor-haze)" />
+    {/* Night sky backdrop */}
+    <rect x="0" y="0" width="1440" height="900" fill="url(#night-sky)" />
+    <rect x="0" y="0" width="1440" height="900" fill="url(#night-horizon-glow)" />
 
-    <g fill="#e5e5e5">
-      <circle cx="572" cy="176" r="1.1" opacity="0.38" />
-      <circle cx="614" cy="212" r="0.9" opacity="0.26" />
-      <circle cx="648" cy="164" r="1.3" opacity="0.52" />
-      <circle cx="694" cy="238" r="0.8" opacity="0.24" />
-      <circle cx="736" cy="184" r="1" opacity="0.34" />
-      <circle cx="778" cy="156" r="1.2" opacity="0.46" />
-      <circle cx="816" cy="224" r="0.9" opacity="0.28" />
-      <circle cx="858" cy="192" r="1.1" opacity="0.4" />
-      <circle cx="592" cy="296" r="0.8" opacity="0.22" />
-      <circle cx="668" cy="318" r="1" opacity="0.3" />
-      <circle cx="754" cy="286" r="0.9" opacity="0.25" />
-      <circle cx="838" cy="312" r="1.2" opacity="0.42" />
-      <circle cx="876" cy="256" r="0.8" opacity="0.22" />
-      <circle cx="420" cy="190" r="1" opacity="0.3" />
-      <circle cx="1010" cy="210" r="1.1" opacity="0.32" />
+    {/* Subtle distant stars above the horizon */}
+    <g fill="#dce6f5">
+      <circle cx="76" cy="276" r="0.85" opacity="0.44" />
+      <circle cx="114" cy="298" r="0.65" opacity="0.28" />
+      <circle cx="148" cy="285" r="1.05" opacity="0.54" />
+      <circle cx="166" cy="318" r="0.65" opacity="0.24" />
+      <circle cx="204" cy="296" r="0.8" opacity="0.34" />
+      <circle cx="238" cy="312" r="1.1" opacity="0.58" />
+      <circle cx="272" cy="294" r="0.7" opacity="0.3" />
+      <circle cx="308" cy="326" r="0.8" opacity="0.28" />
+      <circle cx="346" cy="298" r="1" opacity="0.5" />
+      <circle cx="384" cy="316" r="0.65" opacity="0.26" />
+      <circle cx="422" cy="292" r="1.15" opacity="0.56" />
+      <circle cx="458" cy="332" r="0.75" opacity="0.24" />
+      <circle cx="496" cy="304" r="0.9" opacity="0.42" />
+      <circle cx="534" cy="296" r="0.75" opacity="0.34" />
+      <circle cx="556" cy="328" r="0.7" opacity="0.24" />
+      <circle cx="92" cy="336" r="0.65" opacity="0.2" />
+      <circle cx="290" cy="348" r="0.65" opacity="0.2" />
+      <circle cx="476" cy="352" r="0.65" opacity="0.2" />
+      <circle cx="218" cy="364" r="0.6" opacity="0.16" />
+      <circle cx="398" cy="362" r="0.6" opacity="0.16" />
     </g>
 
+    {/* Distant night skyline far along the horizon */}
     <path
-      d="M 0,580 L 0,486 L 460,486 L 460,468 L 520,468 L 520,492 L 566,492 L 566,456 L 608,456 L 608,484 L 642,484 L 642,442 L 688,442 L 688,476 L 742,476 L 742,462 L 792,462 L 792,490 L 828,490 L 828,448 L 874,448 L 874,482 L 940,482 L 940,466 L 1010,466 L 1010,492 L 1440,492 L 1440,580 Z"
-      fill="#121418"
+      d="M 0,480 L 0,424 L 46,424 L 46,416 L 78,416 L 78,426 L 116,426 L 116,412 L 146,412 L 146,422 L 184,422 L 184,408 L 214,408 L 214,420 L 252,420 L 252,402 L 284,402 L 284,418 L 326,418 L 326,410 L 354,410 L 354,422 L 392,422 L 392,398 L 424,398 L 424,416 L 462,416 L 462,408 L 498,408 L 498,420 L 538,420 L 538,412 L 584,412 L 584,424 L 640,424 L 640,480 Z"
+      fill="#101520"
+      opacity="0.88"
     />
 
+    {/* Soft night haze band blending horizon into the sky */}
+    <rect x="0" y="368" width="660" height="96" fill="url(#night-mist)" />
+
+    {/* Mid-distance dark architectural massing */}
     <path
-      d="M 0,600 L 0,524 L 510,524 L 510,506 L 552,506 L 552,520 L 618,520 L 618,498 L 664,498 L 664,526 L 734,526 L 734,512 L 776,512 L 776,528 L 844,528 L 844,504 L 892,504 L 892,524 L 1440,524 L 1440,600 Z"
-      fill="#0c0d10"
+      d="M 0,580 L 0,478 L 64,478 L 64,462 L 112,462 L 112,482 L 166,482 L 166,458 L 222,458 L 222,476 L 278,476 L 278,452 L 336,452 L 336,480 L 398,480 L 398,464 L 456,464 L 456,484 L 522,484 L 522,468 L 590,468 L 590,580 Z"
+      fill="#0b0f16"
     />
+
+    {/* Deep nocturnal ground shadow fading downward */}
+    <rect x="0" y="455" width="660" height="240" fill="url(#night-lower-fade)" />
   </svg>
 
   <div
@@ -70,128 +105,415 @@
     aria-hidden="true"
   >
     <defs>
-      <mask id="room-window-cutout">
-        <rect x="0" y="0" width="1440" height="900" fill="#ffffff" />
-        <rect x="540" y="135" width="360" height="430" fill="#000000" />
-      </mask>
+      {/* Geometry-based transparent glass cutout (immune to browser force-dark / mask color inversion) */}
+      <clipPath id="room-window-cutout" clipPathUnits="userSpaceOnUse">
+        <path
+          fill-rule="evenodd"
+          clip-rule="evenodd"
+          d="M 0,0 H 1440 V 900 H 0 Z M 50,267.9 L 162.2,285.7 L 574.5,285.7 L 574.5,598.7 L 162.2,598.7 L 50,658.0 Z"
+        />
+      </clipPath>
 
-      <linearGradient id="room-wall" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#111111" />
-        <stop offset="58%" stop-color="#171717" />
-        <stop offset="100%" stop-color="#101010" />
+      <clipPath id="floor-clip" clipPathUnits="userSpaceOnUse">
+        <polygon points="102.3,900 232.5,763 1207.5,763 1407.1,900" />
+      </clipPath>
+
+      {/* Front-left jamb occlusion plane (x >= 50): the jamb hides part of the figure and the cushion */}
+      <clipPath id="figure-jamb-clip" clipPathUnits="userSpaceOnUse">
+        <rect x="50" y="240" width="320" height="660" />
+      </clipPath>
+
+      {/* Dark room surface gradients (deep unlit night interior) */}
+      <linearGradient id="ceiling-fill" x1="20%" y1="0%" x2="45%" y2="100%">
+        <stop offset="0%" stop-color="#040405" />
+        <stop offset="70%" stop-color="#070709" />
+        <stop offset="100%" stop-color="#0a0a0c" />
       </linearGradient>
 
-      <linearGradient id="desk-surface" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#1a1a1a" />
-        <stop offset="100%" stop-color="#0d0d0d" />
+      <linearGradient id="back-wall-fill" x1="0%" y1="35%" x2="100%" y2="55%">
+        <stop offset="0%" stop-color="#101013" />
+        <stop offset="38%" stop-color="#0c0c0e" />
+        <stop offset="75%" stop-color="#09090b" />
+        <stop offset="100%" stop-color="#060608" />
       </linearGradient>
 
-      <radialGradient id="amber-core-glow" cx="50%" cy="50%" r="50%">
-        <stop offset="0%" style="stop-color: var(--accent); stop-opacity: 0.42" />
-        <stop offset="45%" style="stop-color: var(--accent); stop-opacity: 0.14" />
-        <stop offset="100%" style="stop-color: var(--accent); stop-opacity: 0" />
+      <radialGradient id="back-wall-window-spill" cx="22%" cy="46%" r="58%">
+        <stop offset="0%" stop-color="#191c22" stop-opacity="0.36" />
+        <stop offset="55%" stop-color="#101216" stop-opacity="0.14" />
+        <stop offset="100%" stop-color="#060608" stop-opacity="0" />
+      </radialGradient>
+
+      <linearGradient id="left-wall-fill" x1="0%" y1="50%" x2="100%" y2="50%">
+        <stop offset="0%" stop-color="#040405" />
+        <stop offset="65%" stop-color="#08080a" />
+        <stop offset="100%" stop-color="#0c0c0e" />
+      </linearGradient>
+
+      <linearGradient id="right-wall-fill" x1="0%" y1="45%" x2="100%" y2="50%">
+        <stop offset="0%" stop-color="#0b0b0d" />
+        <stop offset="55%" stop-color="#08080a" />
+        <stop offset="100%" stop-color="#040405" />
+      </linearGradient>
+
+      <linearGradient id="floor-fill" x1="20%" y1="0%" x2="85%" y2="100%">
+        <stop offset="0%" stop-color="#0c0c0e" />
+        <stop offset="48%" stop-color="#08080a" />
+        <stop offset="100%" stop-color="#040405" />
+      </linearGradient>
+
+      <radialGradient id="floor-moonlight" cx="29%" cy="86%" r="48%">
+        <stop offset="0%" stop-color="#1c2028" stop-opacity="0.38" />
+        <stop offset="52%" stop-color="#111419" stop-opacity="0.16" />
+        <stop offset="100%" stop-color="#060608" stop-opacity="0" />
+      </radialGradient>
+
+      {/* Thick exterior wall window reveal shading */}
+      <linearGradient id="sill-left-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#1d2128" />
+        <stop offset="55%" stop-color="#14161b" />
+        <stop offset="100%" stop-color="#0c0d10" />
+      </linearGradient>
+
+      <linearGradient id="sill-back-fill" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#1a1e25" />
+        <stop offset="100%" stop-color="#0d0e11" />
+      </linearGradient>
+
+      <linearGradient id="soffit-left-fill" x1="0%" y1="100%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#0f1115" />
+        <stop offset="100%" stop-color="#070709" />
+      </linearGradient>
+
+      <linearGradient id="soffit-back-fill" x1="0%" y1="100%" x2="0%" y2="0%">
+        <stop offset="0%" stop-color="#101217" />
+        <stop offset="100%" stop-color="#07080a" />
+      </linearGradient>
+
+      {/* Subtle glass sheen */}
+      <linearGradient id="glass-sheen-left" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#9cb4d4" stop-opacity="0.06" />
+        <stop offset="55%" stop-color="#9cb4d4" stop-opacity="0.015" />
+        <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+      </linearGradient>
+
+      <linearGradient id="glass-sheen-back" x1="0%" y1="0%" x2="80%" y2="100%">
+        <stop offset="0%" stop-color="#9cb4d4" stop-opacity="0.045" />
+        <stop offset="50%" stop-color="#9cb4d4" stop-opacity="0.01" />
+        <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+      </linearGradient>
+
+      {/* Projector light: beam haze, projected frame and its bounce on the room */}
+      <radialGradient id="beam-fill" gradientUnits="userSpaceOnUse" cx="891.0" cy="196.3" r="560">
+        <stop offset="0%" stop-color="#c6d4ea" stop-opacity="0.5" />
+        <stop offset="8%" stop-color="#b4c4dc" stop-opacity="0.2" />
+        <stop offset="28%" stop-color="#a4b4cc" stop-opacity="0.075" />
+        <stop offset="100%" stop-color="#94a4bc" stop-opacity="0.015" />
+      </radialGradient>
+
+      <radialGradient id="projection-fill" cx="50%" cy="46%" r="72%">
+        <stop offset="0%" stop-color="#8c9ab0" stop-opacity="0.2" />
+        <stop offset="60%" stop-color="#8493aa" stop-opacity="0.15" />
+        <stop offset="100%" stop-color="#76859c" stop-opacity="0.09" />
+      </radialGradient>
+
+      <radialGradient id="bounce-fill">
+        <stop offset="0%" stop-color="#8c9ab0" stop-opacity="0.13" />
+        <stop offset="50%" stop-color="#8c9ab0" stop-opacity="0.045" />
+        <stop offset="100%" stop-color="#8c9ab0" stop-opacity="0" />
+      </radialGradient>
+
+      <filter id="projection-soften" x="-5%" y="-5%" width="110%" height="110%">
+        <feGaussianBlur stdDeviation="1.6" />
+      </filter>
+      <filter id="beam-soften" x="-5%" y="-5%" width="110%" height="110%">
+        <feGaussianBlur stdDeviation="3" />
+      </filter>
+
+      <clipPath id="back-wall-clip" clipPathUnits="userSpaceOnUse">
+        <rect x="232.5" y="163" width="975" height="600" />
+      </clipPath>
+      <clipPath id="right-wall-clip" clipPathUnits="userSpaceOnUse">
+        <polygon points="1207.5,163 1440,86.2 1440,900 1407.1,900 1207.5,763" />
+      </clipPath>
+
+      <radialGradient id="room-vignette" cx="38%" cy="48%" r="72%">
+        <stop offset="48%" stop-color="#000000" stop-opacity="0" />
+        <stop offset="100%" stop-color="#000000" stop-opacity="0.62" />
       </radialGradient>
     </defs>
 
-    <g mask="url(#room-window-cutout)">
-      <rect x="0" y="0" width="1440" height="900" fill="url(#room-wall)" />
+    <g clip-path="url(#room-window-cutout)">
+      {/* Ceiling */}
+      <polygon
+        points="0,0 1440,0 1440,86.2 1207.5,163 232.5,163 0,45.2"
+        fill="url(#ceiling-fill)"
+      />
 
-      <polygon points="0,0 450,82 450,655 0,900" fill="#131313" />
-      <polygon points="1440,0 990,82 990,655 1440,900" fill="#131313" />
-      <polygon points="0,0 1440,0 990,82 450,82" fill="#101010" />
-
-      <g stroke="#222222" stroke-width="1" fill="none">
-        <line x1="0" y1="0" x2="450" y2="82" />
-        <line x1="1440" y1="0" x2="990" y2="82" />
-        <line x1="450" y1="82" x2="990" y2="82" />
-        <line x1="450" y1="82" x2="450" y2="655" />
-        <line x1="990" y1="82" x2="990" y2="655" />
-      </g>
-
-      <g stroke="#1b1b1b" stroke-width="1" fill="none">
-        <line x1="225" y1="41" x2="225" y2="778" />
-        <line x1="1215" y1="41" x2="1215" y2="778" />
-      </g>
-
-      <polygon points="524,119 916,119 900,135 540,135" fill="#1c1c1c" />
-      <polygon points="524,119 540,135 540,565 524,581" fill="#1a1a1a" />
-      <polygon points="916,119 900,135 900,565 916,581" fill="#1a1a1a" />
-
+      {/* Back wall */}
       <rect
-        x="524"
-        y="119"
-        width="392"
-        height="462"
-        fill="none"
-        stroke="#262626"
-        stroke-width="1"
+        x="232.5"
+        y="163"
+        width="975"
+        height="600"
+        fill="url(#back-wall-fill)"
       />
       <rect
-        x="540"
-        y="135"
-        width="360"
-        height="430"
-        fill="none"
-        stroke="#2c2c2c"
-        stroke-width="1"
+        x="232.5"
+        y="163"
+        width="975"
+        height="600"
+        fill="url(#back-wall-window-spill)"
       />
+
+      {/* Left side wall */}
+      <polygon
+        points="0,45.2 232.5,163 232.5,763 102.3,900 0,900"
+        fill="url(#left-wall-fill)"
+      />
+
+      {/* Right side wall */}
+      <polygon
+        points="1207.5,163 1440,86.2 1440,900 1407.1,900 1207.5,763"
+        fill="url(#right-wall-fill)"
+      />
+
+      {/* Floor + soft cool night-sky light spill */}
+      <polygon
+        points="102.3,900 232.5,763 1207.5,763 1407.1,900"
+        fill="url(#floor-fill)"
+      />
+      <rect
+        x="0"
+        y="740"
+        width="1440"
+        height="160"
+        fill="url(#floor-moonlight)"
+        clip-path="url(#floor-clip)"
+      />
+
+      {/* Thick-wall window reveals (top soffits & 0.60m bottom sill/seat) */}
+      <polygon
+        points="50,241.6 232.5,279 162.2,285.7 50,267.9"
+        fill="url(#soffit-left-fill)"
+      />
+      <polygon
+        points="232.5,279 574.5,279 574.5,285.7 162.2,285.7"
+        fill="url(#soffit-back-fill)"
+      />
+      <polygon
+        points="50,745.7 232.5,621 162.2,598.7 50,658.0"
+        fill="url(#sill-left-fill)"
+      />
+      <polygon
+        points="232.5,621 574.5,621 574.5,598.7 162.2,598.7"
+        fill="url(#sill-back-fill)"
+      />
+
+      {/* Subtle architectural corner seams */}
+      <g class="room-seams" fill="none">
+        <line x1="232.5" y1="163" x2="1207.5" y2="163" />
+        <line x1="232.5" y1="763" x2="1207.5" y2="763" />
+        <line x1="232.5" y1="163" x2="232.5" y2="279" />
+        <line x1="232.5" y1="621" x2="232.5" y2="763" />
+        <line x1="232.5" y1="163" x2="0" y2="45.2" />
+        <line x1="232.5" y1="763" x2="102.3" y2="900" />
+        <line x1="1207.5" y1="163" x2="1207.5" y2="763" />
+        <line x1="1207.5" y1="163" x2="1440" y2="86.2" />
+        <line x1="1207.5" y1="763" x2="1407.1" y2="900" />
+      </g>
+
+      {/* Subtle window opening edge definitions */}
+      <g fill="none">
+        {/* Inner opening frame crease */}
+        <polyline
+          points="50,745.7 50,241.6 232.5,279 574.5,279 574.5,621"
+          class="window-edge-shadow"
+        />
+        {/* Crisp cool rim highlight along the inner sill/seat edge */}
+        <polyline
+          points="50,745.7 232.5,621 574.5,621"
+          class="window-sill-rim"
+        />
+        {/* Inner-to-outer corner crease on sill & soffit */}
+        <line x1="232.5" y1="621" x2="162.2" y2="598.7" class="reveal-crease" />
+        <line x1="232.5" y1="279" x2="162.2" y2="285.7" class="reveal-crease" />
+      </g>
+
+      {/* Projector light on the wall, right wall and floor */}
+      <g class="projector-light">
+        <ellipse cx="891" cy="450" rx="470" ry="330" fill="url(#bounce-fill)" clip-path="url(#back-wall-clip)" />
+        <ellipse cx="1207.5" cy="470" rx="190" ry="330" fill="url(#bounce-fill)" clip-path="url(#right-wall-clip)" />
+        <ellipse cx="891" cy="768" rx="430" ry="120" fill="url(#bounce-fill)" clip-path="url(#floor-clip)" />
+        <rect x="617.5" y="279" width="547" height="342" fill="url(#projection-fill)" filter="url(#projection-soften)" />
+        <polygon
+          points="882.0,196.3 900.0,196.3 1164.5,279 1164.5,621 617.5,621 617.5,279"
+          fill="url(#beam-fill)"
+          filter="url(#beam-soften)"
+        />
+      </g>
+
+      {/* Subtle peripheral room vignette */}
+      <rect x="0" y="0" width="1440" height="900" fill="url(#room-vignette)" />
+
+      {/* Ceiling projector: 3D shape in the room perspective, yawed and pitched so that its lens axis hits the picture centre */}
+      <g class="projector">
+        <polygon points="909.8,84.2 907.5,85.5 903.6,86.7 898.5,87.6 892.8,88.2 886.8,88.4 881.3,88.2 876.7,87.6 873.5,86.7 871.9,85.5 872.2,84.2 874.4,82.9 878.2,81.7 883.3,80.8 889.2,80.1 895.3,79.9 901.0,80.1 905.7,80.8 908.9,81.7 910.3,82.9" fill="#0d0e11" stroke="#0d0e11" stroke-width="0.3" />
+        <polygon points="871.9,80.2 872.2,78.9 872.2,84.2 871.9,85.5" fill="#0a0b0d" stroke="#0a0b0d" stroke-width="0.3" />
+        <polygon points="872.2,78.9 874.4,77.5 874.4,82.9 872.2,84.2" fill="#090a0d" stroke="#090a0d" stroke-width="0.3" />
+        <polygon points="874.4,77.5 878.2,76.3 878.2,81.7 874.4,82.9" fill="#090a0c" stroke="#090a0c" stroke-width="0.3" />
+        <polygon points="878.2,76.3 883.3,75.3 883.3,80.8 878.2,81.7" fill="#08080a" stroke="#08080a" stroke-width="0.3" />
+        <polygon points="883.3,75.3 889.2,74.7 889.2,80.1 883.3,80.8" fill="#060708" stroke="#060708" stroke-width="0.3" />
+        <polygon points="889.2,74.7 895.3,74.5 895.3,79.9 889.2,80.1" fill="#040506" stroke="#040506" stroke-width="0.3" />
+        <polygon points="895.3,74.5 901.0,74.7 901.0,80.1 895.3,79.9" fill="#040506" stroke="#040506" stroke-width="0.3" />
+        <polygon points="901.0,74.7 905.7,75.3 905.7,80.8 901.0,80.1" fill="#040506" stroke="#040506" stroke-width="0.3" />
+        <polygon points="905.7,75.3 908.9,76.3 908.9,81.7 905.7,80.8" fill="#040405" stroke="#040405" stroke-width="0.3" />
+        <polygon points="908.9,76.3 910.3,77.5 910.3,82.9 908.9,81.7" fill="#030405" stroke="#030405" stroke-width="0.3" />
+        <polygon points="895.3,146.0 893.9,146.4 891.4,146.7 888.8,146.7 887.0,146.4 886.7,146.0 888.1,145.5 890.6,145.3 893.3,145.3 895.1,145.5" fill="#0b0d0f" stroke="#0b0d0f" stroke-width="0.3" />
+        <polygon points="886.7,84.2 888.1,83.7 888.1,145.5 886.7,146.0" fill="#08090b" stroke="#08090b" stroke-width="0.3" />
+        <polygon points="888.1,83.7 890.6,83.3 890.6,145.3 888.1,145.5" fill="#060708" stroke="#060708" stroke-width="0.3" />
+        <polygon points="890.6,83.3 893.3,83.3 893.3,145.3 890.6,145.3" fill="#040405" stroke="#040405" stroke-width="0.3" />
+        <polygon points="893.3,83.3 895.1,83.7 895.1,145.5 893.3,145.3" fill="#030405" stroke="#030405" stroke-width="0.3" />
+        <polygon points="895.1,83.7 895.3,84.2 895.3,146.0 895.1,145.5" fill="#030304" stroke="#030304" stroke-width="0.3" />
+        <polygon points="898.5,127.2 896.6,127.9 893.3,128.4 889.3,128.6 885.8,128.4 883.7,127.9 883.5,127.2 885.3,126.5 888.7,125.9 892.7,125.7 896.3,125.9 898.4,126.5" fill="#0e1013" stroke="#0e1013" stroke-width="0.3" />
+        <polygon points="883.5,116.4 885.3,115.7 885.3,126.5 883.5,127.2" fill="#0a0b0e" stroke="#0a0b0e" stroke-width="0.3" />
+        <polygon points="885.3,115.7 888.7,115.1 888.7,125.9 885.3,126.5" fill="#08090c" stroke="#08090c" stroke-width="0.3" />
+        <polygon points="888.7,115.1 892.7,114.9 892.7,125.7 888.7,125.9" fill="#050607" stroke="#050607" stroke-width="0.3" />
+        <polygon points="892.7,114.9 896.3,115.1 896.3,125.9 892.7,125.7" fill="#050507" stroke="#050507" stroke-width="0.3" />
+        <polygon points="896.3,115.1 898.4,115.7 898.4,126.5 896.3,125.9" fill="#040506" stroke="#040506" stroke-width="0.3" />
+        <polygon points="898.4,115.7 898.5,116.4 898.5,127.2 898.4,126.5" fill="#040405" stroke="#040405" stroke-width="0.3" />
+        <polygon points="880.3,191.4 880.8,193.9 880.9,199.1 880.4,196.6" fill="#111317" stroke="#111317" stroke-width="0.3" />
+        <polygon points="880.8,193.9 882.3,196.1 882.4,201.4 880.9,199.1" fill="#111318" stroke="#111318" stroke-width="0.3" />
+        <polygon points="882.3,196.1 884.7,197.8 884.7,203.1 882.4,201.4" fill="#111317" stroke="#111317" stroke-width="0.3" />
+        <polygon points="884.7,197.8 887.7,198.9 887.7,204.2 884.7,203.1" fill="#101115" stroke="#101115" stroke-width="0.3" />
+        <polygon points="887.7,198.9 891.0,199.2 891.0,204.5 887.7,204.2" fill="#0d0f12" stroke="#0d0f12" stroke-width="0.3" />
+        <polygon points="891.0,199.2 894.3,198.7 894.3,204.0 891.0,204.5" fill="#0a0b0e" stroke="#0a0b0e" stroke-width="0.3" />
+        <polygon points="894.3,198.7 897.3,197.5 897.3,202.8 894.3,204.0" fill="#07080a" stroke="#07080a" stroke-width="0.3" />
+        <polygon points="897.3,197.5 899.7,195.6 899.6,200.9 897.3,202.8" fill="#07080a" stroke="#07080a" stroke-width="0.3" />
+        <polygon points="899.7,195.6 901.2,193.3 901.1,198.6 899.6,200.9" fill="#07080a" stroke="#07080a" stroke-width="0.3" />
+        <polygon points="901.2,193.3 901.7,190.7 901.6,196.0 901.1,198.6" fill="#070709" stroke="#070709" stroke-width="0.3" />
+        <polygon points="901.7,190.7 901.2,188.2 899.6,186.0 897.3,184.3 894.3,183.2 891.0,182.9 887.7,183.4 884.7,184.7 882.4,186.5 880.9,188.8 880.3,191.4 880.8,193.9 882.3,196.1 884.7,197.8 887.7,198.9 891.0,199.2 894.3,198.7 897.3,197.5 899.7,195.6 901.2,193.3" fill="#07080a" stroke="#07080a" stroke-width="0.3" />
+        <polygon points="877.8,184.7 878.5,187.8 878.6,194.5 877.9,191.4" fill="#0c0e11" stroke="#0c0e11" stroke-width="0.3" />
+        <polygon points="878.5,187.8 880.3,190.6 880.4,197.2 878.6,194.5" fill="#0d0e11" stroke="#0d0e11" stroke-width="0.3" />
+        <polygon points="880.3,190.6 883.2,192.7 883.3,199.4 880.4,197.2" fill="#0c0e11" stroke="#0c0e11" stroke-width="0.3" />
+        <polygon points="883.2,192.7 886.9,194.0 886.9,200.7 883.3,199.4" fill="#0b0d0f" stroke="#0b0d0f" stroke-width="0.3" />
+        <polygon points="886.9,194.0 891.0,194.4 891.0,201.1 886.9,200.7" fill="#0a0b0d" stroke="#0a0b0d" stroke-width="0.3" />
+        <polygon points="891.0,194.4 895.1,193.8 895.1,200.5 891.0,201.1" fill="#07080a" stroke="#07080a" stroke-width="0.3" />
+        <polygon points="895.1,193.8 898.8,192.2 898.7,198.9 895.1,200.5" fill="#050607" stroke="#050607" stroke-width="0.3" />
+        <polygon points="898.8,192.2 901.7,189.9 901.6,196.6 898.7,198.9" fill="#050607" stroke="#050607" stroke-width="0.3" />
+        <polygon points="901.7,189.9 903.6,187.1 903.5,193.8 901.6,196.6" fill="#050607" stroke="#050607" stroke-width="0.3" />
+        <polygon points="903.6,187.1 904.2,183.9 904.1,190.7 903.5,193.8" fill="#050507" stroke="#050507" stroke-width="0.3" />
+        <polygon points="904.2,183.9 903.5,180.9 901.7,178.1 898.7,176.0 895.1,174.7 891.0,174.4 886.9,175.0 883.3,176.5 880.4,178.8 878.5,181.6 877.8,184.7 878.5,187.8 880.3,190.6 883.2,192.7 886.9,194.0 891.0,194.4 895.1,193.8 898.8,192.2 901.7,189.9 903.6,187.1" fill="#050607" stroke="#050607" stroke-width="0.3" />
+        <polygon points="848.5,192.7 934.1,190.2 929.5,190.4 853.0,192.7" fill="#131519" stroke="#131519" stroke-width="0.3" />
+        <polygon points="840.5,145.0 841.3,147.2 843.5,190.6 842.8,188.4" fill="#0e0f13" stroke="#0e0f13" stroke-width="0.3" />
+        <polygon points="841.3,147.2 843.5,148.8 845.6,192.2 843.5,190.6" fill="#0e0f13" stroke="#0e0f13" stroke-width="0.3" />
+        <polygon points="843.5,148.8 846.5,149.3 848.5,192.7 845.6,192.2" fill="#0b0c0f" stroke="#0b0c0f" stroke-width="0.3" />
+        <polygon points="846.5,149.3 936.2,146.0 934.1,190.2 848.5,192.7" fill="#090a0d" stroke="#090a0d" stroke-width="0.3" />
+        <polygon points="936.2,146.0 939.3,145.3 937.1,189.5 934.1,190.2" fill="#07080a" stroke="#07080a" stroke-width="0.3" />
+        <polygon points="939.3,145.3 941.6,143.5 939.3,187.8 937.1,189.5" fill="#060608" stroke="#060608" stroke-width="0.3" />
+        <polygon points="941.6,143.5 942.4,141.1 940.1,185.5 939.3,187.8" fill="#050607" stroke="#050607" stroke-width="0.3" />
+        <polygon points="938.7,127.6 937.8,125.4 941.1,125.0 942.0,127.3" fill="#050607" stroke="#050607" stroke-width="0.3" />
+        <polygon points="937.8,125.4 935.5,123.8 938.7,123.4 941.1,125.0" fill="#050507" stroke="#050507" stroke-width="0.3" />
+        <polygon points="935.5,123.8 932.3,123.3 935.6,122.9 938.7,123.4" fill="#040506" stroke="#040506" stroke-width="0.3" />
+        <polygon points="932.3,123.3 850.3,126.7 847.1,126.6 935.6,122.9" fill="#040405" stroke="#040405" stroke-width="0.3" />
+        <polygon points="850.3,126.7 847.2,127.4 844.1,127.3 847.1,126.6" fill="#040506" stroke="#040506" stroke-width="0.3" />
+        <polygon points="847.2,127.4 844.9,129.2 841.8,129.1 844.1,127.3" fill="#040506" stroke="#040506" stroke-width="0.3" />
+        <polygon points="844.9,129.2 844.1,131.5 840.9,131.3 841.8,129.1" fill="#08080a" stroke="#08080a" stroke-width="0.3" />
+        <polygon points="844.1,131.5 843.8,140.1 840.5,145.0 840.9,131.3" fill="#090a0d" stroke="#090a0d" stroke-width="0.3" />
+        <polygon points="843.8,140.1 844.6,142.4 841.3,147.2 840.5,145.0" fill="#090a0d" stroke="#090a0d" stroke-width="0.3" />
+        <polygon points="844.6,142.4 846.8,144.0 843.5,148.8 841.3,147.2" fill="#090a0c" stroke="#090a0c" stroke-width="0.3" />
+        <polygon points="846.8,144.0 849.9,144.5 846.5,149.3 843.5,148.8" fill="#08090b" stroke="#08090b" stroke-width="0.3" />
+        <polygon points="849.9,144.5 932.7,141.4 936.2,146.0 846.5,149.3" fill="#07080a" stroke="#07080a" stroke-width="0.3" />
+        <polygon points="932.7,141.4 935.9,140.6 939.3,145.3 936.2,146.0" fill="#060708" stroke="#060708" stroke-width="0.3" />
+        <polygon points="935.9,140.6 938.2,138.8 941.6,143.5 939.3,145.3" fill="#060708" stroke="#060708" stroke-width="0.3" />
+        <polygon points="938.2,138.8 939.0,136.5 942.4,141.1 941.6,143.5" fill="#060608" stroke="#060608" stroke-width="0.3" />
+        <polygon points="939.0,136.5 938.7,127.6 942.0,127.3 942.4,141.1" fill="#050607" stroke="#050607" stroke-width="0.3" />
+        <polygon points="938.7,127.6 937.8,125.4 935.5,123.8 932.3,123.3 850.3,126.7 847.2,127.4 844.9,129.2 844.1,131.5 843.8,140.1 844.6,142.4 846.8,144.0 849.9,144.5 932.7,141.4 935.9,140.6 938.2,138.8 939.0,136.5" fill="#060608" stroke="#060608" stroke-width="0.3" />
+        <polygon points="904.8,175.7 904.0,176.9 903.7,195.0 904.5,193.9" fill="#070709" stroke="#070709" stroke-width="0.3" />
+        <polygon points="904.0,176.9 901.6,178.0 901.4,196.1 903.7,195.0" fill="#070809" stroke="#070809" stroke-width="0.3" />
+        <polygon points="901.6,178.0 897.9,178.8 897.8,196.9 901.4,196.1" fill="#08090b" stroke="#08090b" stroke-width="0.3" />
+        <polygon points="897.9,178.8 893.4,179.4 893.3,197.5 897.8,196.9" fill="#0a0b0e" stroke="#0a0b0e" stroke-width="0.3" />
+        <polygon points="893.4,179.4 888.6,179.5 888.7,197.6 893.3,197.5" fill="#0b0c0f" stroke="#0b0c0f" stroke-width="0.3" />
+        <polygon points="888.6,179.5 884.1,179.3 884.2,197.3 888.7,197.6" fill="#0c0d10" stroke="#0c0d10" stroke-width="0.3" />
+        <polygon points="884.1,179.3 880.5,178.6 880.7,196.7 884.2,197.3" fill="#0d0f12" stroke="#0d0f12" stroke-width="0.3" />
+        <polygon points="880.5,178.6 878.1,177.7 878.3,195.8 880.7,196.7" fill="#0f1014" stroke="#0f1014" stroke-width="0.3" />
+        <polygon points="878.1,177.7 877.3,176.6 877.5,194.7 878.3,195.8" fill="#101216" stroke="#101216" stroke-width="0.3" />
+        <polygon points="899.3,168.9 898.8,169.6 904.0,176.9 904.8,175.7" fill="#060709" stroke="#060709" stroke-width="0.3" />
+        <polygon points="898.8,169.6 897.4,170.2 901.6,178.0 904.0,176.9" fill="#060709" stroke="#060709" stroke-width="0.3" />
+        <polygon points="897.4,170.2 895.2,170.7 897.9,178.8 901.6,178.0" fill="#07080a" stroke="#07080a" stroke-width="0.3" />
+        <polygon points="895.2,170.7 892.4,171.1 893.4,179.4 897.9,178.8" fill="#090a0c" stroke="#090a0c" stroke-width="0.3" />
+        <polygon points="892.4,171.1 889.6,171.2 888.6,179.5 893.4,179.4" fill="#0a0b0e" stroke="#0a0b0e" stroke-width="0.3" />
+        <polygon points="889.6,171.2 886.8,171.0 884.1,179.3 888.6,179.5" fill="#0b0d10" stroke="#0b0d10" stroke-width="0.3" />
+        <polygon points="886.8,171.0 884.6,170.6 880.5,178.6 884.1,179.3" fill="#0d0e11" stroke="#0d0e11" stroke-width="0.3" />
+        <polygon points="884.6,170.6 883.2,170.1 878.1,177.7 880.5,178.6" fill="#0e1013" stroke="#0e1013" stroke-width="0.3" />
+        <polygon points="883.2,170.1 882.7,169.4 877.3,176.6 878.1,177.7" fill="#0f1115" stroke="#0f1115" stroke-width="0.3" />
+        <polygon points="899.3,168.9 898.8,169.6 897.4,170.2 895.2,170.7 892.4,171.1 889.6,171.2 886.8,171.0 884.6,170.6 883.2,170.1 882.7,169.4" fill="#070709" stroke="#070709" stroke-width="0.3" />
+        <polygon points="870.0,158.2 850.6,158.9 850.7,160.9 870.1,160.2" fill="#040506" />
+        <polygon points="870.1,162.9 850.8,163.6 850.9,165.5 870.2,164.9" fill="#040506" />
+        <polygon points="870.2,167.5 851.0,168.2 851.0,170.1 870.3,169.5" fill="#040506" />
+        <polygon points="870.3,172.1 851.2,172.7 851.2,174.7 870.4,174.0" fill="#040506" />
+        <polygon points="870.4,176.6 851.3,177.3 851.4,179.2 870.5,178.6" fill="#040506" />
+        <polygon points="870.5,181.1 851.5,181.7 851.6,183.6 870.6,183.0" fill="#040506" />
+        <polygon points="912.1,156.8 932.0,156.0 931.9,158.1 912.1,158.7" fill="#040506" />
+        <polygon points="912.0,161.5 931.8,160.8 931.7,162.8 912.0,163.4" fill="#040506" />
+        <polygon points="911.9,166.1 931.6,165.5 931.5,167.4 911.9,168.1" fill="#040506" />
+        <polygon points="911.8,170.7 931.4,170.1 931.3,172.0 911.8,172.7" fill="#040506" />
+        <polygon points="911.7,175.3 931.2,174.7 931.1,176.6 911.7,177.2" fill="#040506" />
+        <polygon points="911.6,179.8 931.0,179.2 930.9,181.1 911.6,181.8" fill="#040506" />
+        <polygon points="848.8,141.7 902.4,139.7 902.3,128.0 849.1,130.1" fill="#030405" />
+        <polygon points="851.7,139.1 860.6,138.8 860.7,132.5 851.8,132.9" fill="#0b0d11" />
+        <polygon points="864.0,137.4 872.4,137.1 872.4,133.7 864.0,134.1" fill="#0b0d11" />
+        <polygon points="875.2,137.0 883.7,136.6 883.7,133.3 875.2,133.6" fill="#0b0d11" />
+        <polygon points="887.0,136.9 892.1,136.7 892.1,132.1 887.1,132.3" fill="#0b0d11" />
+        <polygon points="895.0,136.6 899.5,136.4 899.5,131.8 895.0,132.0" fill="#0b0d11" />
+        <polygon points="908.1,139.5 910.3,139.4 910.2,127.6 907.9,127.7" fill="#030405" />
+        <polygon points="912.6,139.3 914.9,139.2 914.8,127.5 912.5,127.6" fill="#030405" />
+        <polygon points="917.2,139.1 919.5,139.0 919.3,127.3 917.0,127.4" fill="#030405" />
+        <polygon points="921.8,138.9 924.1,138.8 923.9,127.1 921.6,127.2" fill="#030405" />
+        <polygon points="926.4,138.7 928.7,138.7 928.4,126.9 926.1,127.0" fill="#030405" />
+        <polygon points="931.0,138.6 933.3,138.5 933.0,126.7 930.7,126.8" fill="#030405" />
+        <path d="M 856.2,135.2 C 855.7,124.2 869.7,100.0 884.7,82.4" fill="none" stroke="#050607" stroke-width="1.3" />
+      </g>
     </g>
 
-    <g>
-      <rect x="540" y="265" width="360" height="3" fill="#181818" />
-      <line x1="540" y1="265" x2="900" y2="265" stroke="#262626" stroke-width="0.75" />
-      <rect x="719" y="135" width="2" height="430" fill="#181818" />
-    </g>
-
-    <g>
-      <polygon points="518,582 922,582 900,565 540,565" fill="#212121" />
-      <rect x="518" y="582" width="404" height="10" fill="#161616" />
-      <line x1="518" y1="582" x2="922" y2="582" stroke="#2f2f2f" stroke-width="1" />
-      <rect x="524" y="592" width="392" height="9" fill="#0d0d0d" />
-    </g>
-
+    {/* Window glass overlay (outside mask): faint reflection + outer corner glass seam */}
     <g>
       <polygon
-        points="0,760 420,668 1020,668 1440,760 1440,900 0,900"
-        fill="url(#desk-surface)"
+        points="50,267.9 162.2,285.7 162.2,598.7 50,658.0"
+        fill="url(#glass-sheen-left)"
       />
+      <polygon
+        points="162.2,285.7 574.5,285.7 574.5,598.7 162.2,598.7"
+        fill="url(#glass-sheen-back)"
+      />
+
+      {/* Outer glass perimeter seat & structural corner glass join */}
       <polyline
-        points="0,760 420,668 1020,668 1440,760"
+        points="50,267.9 162.2,285.7 574.5,285.7 574.5,598.7 162.2,598.7 50,658.0"
         fill="none"
-        stroke="#282828"
-        stroke-width="1.25"
+        class="glass-frame-edge"
       />
-      <polygon
-        points="586,690 854,690 874,734 566,734"
-        fill="#121212"
-        stroke="#1e1e1e"
-        stroke-width="1"
-      />
+      <line x1="162.2" y1="285.7" x2="162.2" y2="598.7" class="glass-corner-seam" />
+      <line x1="163.2" y1="285.7" x2="163.2" y2="598.7" class="glass-corner-glint" />
     </g>
 
-    <g>
-      <rect
-        x="814"
-        y="636"
-        width="14"
-        height="32"
-        rx="1.5"
-        fill="#121212"
-        stroke="#2a2a2a"
-        stroke-width="1"
-      />
-      <circle cx="821" cy="645" r="24" fill="url(#amber-core-glow)" />
-      <circle cx="821" cy="645" r="2.5" fill="var(--accent)" />
+    {/* Dark silhouette of a 177 cm man sitting cross-legged and semi-reclined back onto a folded pillow on the left sill, laptop on his lap. Rendered with this scene's camera. */}
+    <g clip-path="url(#figure-jamb-clip)" class="scene-figure">
+      <image href={figure.src} x="48" y="470" width="224" height="290" />
     </g>
   </svg>
+
+  <WallText />
 </div>
 
 <style>
   .scene-frame {
     position: relative;
+    isolation: isolate;
+    container-type: size;
     width: 100%;
     height: 100%;
     overflow: hidden;
+    background: #040405;
   }
 
   .scene-layer {
@@ -213,5 +535,54 @@
 
   .layer-room {
     z-index: 3;
+  }
+
+  .room-seams {
+    stroke: #16181e;
+    stroke-width: 1;
+    stroke-opacity: 0.36;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .window-edge-shadow {
+    stroke: #040406;
+    stroke-width: 1.25;
+    stroke-opacity: 0.85;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .window-sill-rim {
+    stroke: #242933;
+    stroke-width: 1.05;
+    stroke-opacity: 0.58;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .reveal-crease {
+    stroke: #0d0f13;
+    stroke-width: 1;
+    stroke-opacity: 0.65;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .glass-frame-edge {
+    stroke: #08090c;
+    stroke-width: 1.5;
+    stroke-opacity: 0.85;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .glass-corner-seam {
+    stroke: #0a0c10;
+    stroke-width: 2;
+    stroke-opacity: 0.9;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .glass-corner-glint {
+    stroke: #343e4f;
+    stroke-width: 0.75;
+    stroke-opacity: 0.5;
+    vector-effect: non-scaling-stroke;
   }
 </style>
