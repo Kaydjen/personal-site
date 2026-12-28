@@ -1,45 +1,41 @@
 ---
-// Links over the four canvases of the back wall, and the fir garland on them: always there, its
-// lights come on on hover, then light runs down the word. The canvases and their words are drawn in room.svg.
+// Links over the four pictures of the back wall and their light on hover: the garland on the rim comes on, then
+// the light in the box grows from the top down and reaches the word last. The pictures themselves, their words
+// and the unlit garlands are part of the picture of the room.
 // They lie in the 1440x900 plane of Scene.astro: 1 scene unit = 100cqw / 1440.
 import { tabs } from '../data/tabs';
 
-// garland.webp: the unlit garland. garland-<canvas>-<group>-<plane width>.webp: the light of one
-// group of bulbs, on the bulbs, the wall and the canvas
-const files = import.meta.glob<{ default: ImageMetadata }>('../assets/scene/lights/*.webp', { eager: true });
-const file = (name: string) => files[`../assets/scene/lights/garland${name}.webp`].default;
-const srcset = (canvas: number, group: number) =>
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/scene/{lights,glow}/*.webp', { eager: true });
+// <name>-<plane width>.webp
+const srcset = (name: string) =>
   [1920, 3840]
-    .map((plane) => file(`-${canvas}-${group}-${plane}`))
+    .map((plane) => files[`../assets/scene/${name}-${plane}.webp`].default)
     .map((image) => `${image.src} ${image.width}w`)
     .join(', ');
 
-// word-<canvas>-<band>-<plane width>.webp: the lit word in five soft bands, top to bottom
-const words = import.meta.glob<{ default: ImageMetadata }>('../assets/scene/words/*.webp', { eager: true });
-const wordSrcset = (canvas: number, band: number) =>
-  [1920, 3840]
-    .map((plane) => words[`../assets/scene/words/word-${canvas}-${band}-${plane}.webp`].default)
-    .map((image) => `${image.src} ${image.width}w`)
-    .join(', ');
+// lights/garland-<picture>-<group>: the light of one group of bulbs, on the bulbs, the wall and the picture
+const groups = [0, 1, 2, 3];
+// glow/glow-<picture>-<band>: the brighter picture in soft bands, top to bottom; each covers what the ones
+// before it left dark
+const bands = [0, 1, 2, 3, 4, 5];
 ---
 
 <nav aria-label="Sections">
-  <img class="unlit" src={file('').src} alt="" />
   {tabs.map((tab, i) => (
     <a href={`#${tab.id}`} aria-label={tab.label} style={`--i: ${i}`}>
-      {[0, 1, 2, 3].map((group) => (
-        <span class="light" style={`--g: ${group}`}>
-          <img srcset={srcset(i, group)} sizes="calc(0.2127 * max(100vw, 160vh))" alt="" />
-        </span>
-      ))}
-      {[0, 1, 2, 3, 4].map((band) => (
+      {bands.map((band) => (
         <img
-          class="word"
+          class="glow"
           style={`--b: ${band}`}
-          srcset={wordSrcset(i, band)}
+          srcset={srcset(`glow/glow-${i}-${band}`)}
           sizes="calc(0.0877 * max(100vw, 160vh))"
           alt=""
         />
+      ))}
+      {groups.map((group) => (
+        <span class="light" style={`--g: ${group}`}>
+          <img srcset={srcset(`lights/garland-${i}-${group}`)} sizes="calc(0.2127 * max(100vw, 160vh))" alt="" />
+        </span>
       ))}
     </a>
   ))}
@@ -50,17 +46,7 @@ const wordSrcset = (canvas: number, band: number) =>
     --unit: calc(100cqw / 1440);
   }
 
-  /* 60 units around the row of canvases */
-  .unlit {
-    position: absolute;
-    left: calc(557.5 * var(--unit));
-    top: calc(219 * var(--unit));
-    width: calc(667 * var(--unit));
-    height: calc(462 * var(--unit));
-    pointer-events: none;
-  }
-
-  /* Canvas: x 617.5 + 140.25 * i, y 279..621, 126.25 wide */
+  /* Picture: x 617.5 + 140.25 * i, y 279..621, 126.25 wide */
   a {
     position: absolute;
     left: calc((617.5 + 140.25 * var(--i)) * var(--unit));
@@ -70,7 +56,7 @@ const wordSrcset = (canvas: number, band: number) =>
     outline: none;
   }
 
-  /* The light reaches 90 units around the canvas and ends 190 units below its top.
+  /* The light reaches 90 units around the picture and ends 190 units below its top.
      Only opacity changes, so nothing is redrawn during the camera move. */
   .light {
     position: absolute;
@@ -98,26 +84,24 @@ const wordSrcset = (canvas: number, band: number) =>
 
   a:hover .light img,
   a:focus-visible .light img {
-    animation: twinkle calc(2.3s + var(--g) * 0.45s) calc(1.6s + var(--g) * 0.35s) ease-in-out infinite alternate;
+    animation: twinkle calc(2.3s + var(--g) * 0.45s) calc(2.2s + var(--g) * 0.35s) ease-in-out infinite alternate;
   }
 
-  /* 36 units high, 249 below the top of the canvas */
-  .word {
+  .glow {
     position: absolute;
-    left: 0;
-    top: calc(249 * var(--unit));
+    inset: 0;
     width: 100%;
-    height: calc(36 * var(--unit));
+    height: 100%;
     pointer-events: none;
     opacity: 0;
-    transition: opacity 0.4s;
+    transition: opacity 0.6s;
   }
 
-  /* The garland is lit at 0.7s; the eye needs about 0.1-0.2s to go down to the word */
-  a:hover .word,
-  a:focus-visible .word {
+  /* Starts while the garland is still coming on (lit at 0.7s) and takes its time; the word is in the last bands */
+  a:hover .glow,
+  a:focus-visible .glow {
     opacity: 1;
-    transition: opacity 0.4s calc(0.8s + var(--b) * 0.1s);
+    transition: opacity 0.75s calc(0.45s + var(--b) * 0.2s) ease-in-out;
   }
 
   @keyframes twinkle {

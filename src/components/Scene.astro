@@ -1,8 +1,8 @@
 ---
 // The room as layers in one 1440x900 plane, "slice" fit, from the farthest to the nearest. Each layer is its
 // own component and can be changed or taken out alone; this file only says what lies where.
-// The room is a picture rendered from room.svg: live SVG is redrawn on every frame of the camera move and
-// makes it stutter.
+// The room is a picture rendered in Blender: walls, person, pictures in their boxes and the unlit garlands
+// share one light.
 import { planeSizes, planeSrcset } from '../lib/plane';
 import MoonShade from './MoonShade.astro';
 import WallPictures from './WallPictures.astro';
