@@ -1,6 +1,5 @@
 // Clouds: how thick they are at a point of the scene. clouds.ts counts the same for the light in the room:
 // a change here must be repeated there.
-uniform float t;
 #define T (t * CLOUD_PACE)
 
 float hash(vec2 p) {

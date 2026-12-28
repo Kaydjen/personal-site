@@ -1,6 +1,8 @@
-// The moving view behind the window: trees, mist, moon and clouds, a lamp. Knows nothing about the page:
+// The moving view behind the window: trees, mist, moon and clouds, a lamp, falling snow. Knows nothing about the page:
 // it gets a canvas and tells through onMoonlight how much of the moonlight the clouds take (0..1).
+import banksGlsl from './banks.glsl?raw';
 import cloudsGlsl from './clouds.glsl?raw';
+import edgeGlsl from './edge.glsl?raw';
 import fragmentGlsl from './view.frag?raw';
 import vertexGlsl from './view.vert?raw';
 import { whileInRoom } from '../room-loop';
@@ -8,7 +10,14 @@ import { moonlightLost } from './clouds';
 import { FOG_SIZE, makeFog } from './fog';
 import { makeLamp } from './lamp';
 import { picturesForScreen } from './pictures';
+import { makeProgram } from './program';
 import { settings } from './settings';
+import { makeSnow } from './snow';
+
+const copyVertex = 'void main() { gl_Position = vec4(vec2(gl_VertexID % 2, gl_VertexID / 2) * 4. - 1., 0, 1); }';
+const copyFragment = `uniform sampler2D view;
+out vec4 color;
+void main() { color = texelFetch(view, ivec2(gl_FragCoord.xy), 0); }`;
 
 interface Options {
   onMoonlight: (lost: number) => void;
@@ -16,39 +25,6 @@ interface Options {
   onReady: () => void;
   /** The view has stopped for good, the still picture must be shown again */
   onLost: () => void;
-}
-
-const num = (v: number) => v.toFixed(4);
-const { moon } = settings;
-const header = `#version 300 es
-precision highp float;
-precision highp int;
-#define SWAY ${num(settings.sway)}
-#define MIST_NEAR ${num(settings.mistNear)}
-#define MIST_FAR ${num(settings.mistFar)}
-#define CLOUD_PACE ${num(settings.cloudPace)}
-const vec2 MOON = vec2(${num(moon.x)}, ${num(moon.y)});
-const float R = ${num(moon.radius)};
-`;
-
-function makeProgram(gl: WebGL2RenderingContext) {
-  const program = gl.createProgram();
-  for (const [type, code] of [
-    [gl.VERTEX_SHADER, vertexGlsl],
-    [gl.FRAGMENT_SHADER, fragmentGlsl],
-  ] as const) {
-    const shader = gl.createShader(type)!;
-    gl.shaderSource(shader, header + cloudsGlsl + code);
-    gl.compileShader(shader);
-    gl.attachShader(program, shader);
-  }
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    const log = gl.getAttachedShaders(program)?.map((shader) => gl.getShaderInfoLog(shader));
-    throw new Error(`Window view: ${gl.getProgramInfoLog(program)} ${log?.join(' ')}`);
-  }
-  gl.useProgram(program);
-  return program;
 }
 
 function addTexture(gl: WebGL2RenderingContext, program: WebGLProgram, unit: number, name: string) {
@@ -109,7 +85,7 @@ export async function startWindowView(canvas: HTMLCanvasElement, { onMoonlight, 
   canvas.width = width;
   canvas.height = height;
   gl.viewport(0, 0, width, height);
-  const program = makeProgram(gl);
+  const program = makeProgram(gl, cloudsGlsl + vertexGlsl, cloudsGlsl + edgeGlsl + banksGlsl + fragmentGlsl);
   gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
   images.forEach(([name, image], unit) => addPicture(gl, program, unit, name, image));
@@ -121,17 +97,38 @@ export async function startWindowView(canvas: HTMLCanvasElement, { onMoonlight, 
   const dark = uniform('dark');
   const shade = uniform('shade');
 
-  const draw = (t: number, lampOut: number) => {
+  // The view is drawn aside and copied under the snow: it moves slowly and is heavy, the snow is fast and light
+  const kept = gl.createFramebuffer();
+  const copy = makeProgram(gl, copyVertex, copyFragment);
+  addTexture(gl, copy, images.length + 1, 'view');
+  gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, width, height);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, kept);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, gl.getParameter(gl.TEXTURE_BINDING_2D), 0);
+  const drawSnow = makeSnow(gl, width, height, images.findIndex(([name]) => name === 'depth'));
+
+  const drawView = (t: number, lampOut: number) => {
     const moonlight = moonlightLost(t);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, kept);
+    gl.useProgram(program);
     gl.uniform1f(time, t);
     gl.uniform1f(dark, lampOut);
     gl.uniform1f(shade, moonlight);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     return moonlight;
   };
+  const show = (t: number, lampOut: number, moonlight: number) => {
+    // Drawn, not blitted: a browser clears the canvas before the first draw of a frame, and that wipes a blit
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.useProgram(copy);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    drawSnow(t, lampOut, moonlight);
+  };
 
   const lamp = makeLamp();
   let elapsed = 0;
+  let drawnAt = -1;
+  let moonlight = 0;
   let told = 0;
   let ready = false;
   let hold = false;
@@ -139,14 +136,20 @@ export async function startWindowView(canvas: HTMLCanvasElement, { onMoonlight, 
   whileInRoom((dt) => {
     if (lost || hold) return;
     elapsed += dt;
-    const moonlight = draw(settings.start + elapsed * settings.pace, lamp(elapsed));
-    // Steps too small to be seen are not worth a repaint of the page
-    if (Math.abs(moonlight - told) > 0.008) onMoonlight((told = moonlight));
+    const t = settings.start + elapsed * settings.pace;
+    const lampOut = lamp(elapsed);
+    if (drawnAt < 0 || (elapsed - drawnAt) * 1000 >= settings.frameInterval) {
+      drawnAt = elapsed;
+      moonlight = drawView(t, lampOut);
+      // Steps too small to be seen are not worth a repaint of the page
+      if (Math.abs(moonlight - told) > 0.008) onMoonlight((told = moonlight));
+    }
+    show(t, lampOut, moonlight);
     if (!ready) {
       ready = true;
       onReady();
     }
-  }, settings.frameInterval);
+  }, settings.snowInterval);
 
   // For checks on the dev server: draws one moment and gives it as a PNG
   if (import.meta.env.DEV) {
@@ -156,7 +159,9 @@ export async function startWindowView(canvas: HTMLCanvasElement, { onMoonlight, 
         moonlightLost,
         freeze(t: number, lampOut = 0) {
           hold = true;
-          onMoonlight(draw(t, lampOut));
+          const m = drawView(t, lampOut);
+          onMoonlight(m);
+          show(t, lampOut, m);
           return canvas.toDataURL();
         },
         go() {

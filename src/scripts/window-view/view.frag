@@ -13,14 +13,8 @@ uniform float shade;            // 0..1, how much of the moonlight the clouds ta
 flat in float veil;
 out vec4 color;
 
-const float VIEW = 660., FOCUS = 1213.1, CENTER = 617.5, HORIZON = 358., EYE = 36.;
-
-// One wind for the trees and the mist: its strength now and the way it has made, in seconds of the mean wind
+// The wind now and the way it has made, see wind.glsl
 float blow, gone;
-
-float metres(float v) {
-  return pow(10., v * 255. / 250. * 4.);
-}
 
 // Mist lies on the ground, its top is uneven, the tops of the trees stand out.
 // p = metres across, away, over the ground. x = how dense it is here, y = light of the billow
@@ -81,20 +75,33 @@ vec3 face(vec2 at, float i) {
   return texture(moon, vec2((at.x + i) / 3., at.y)).rgb;
 }
 
+// At the moon the clouds lie a little aslant (see torn). Far from it that would draw them into long scratches:
+// there they lie level. Seen along the look, an even side of a cloud would become a straight ray from the moon:
+// it is torn. slant = the one of the layer
+vec2 level(vec2 p, float slant) {
+  float side = p.x - MOON.x, over = max(abs(side) - 25., 0.);
+  float tear = noise(vec2((p.x + 5. * T) / 55., p.y / 6.)) + .5 * noise(vec2((p.x + 5. * T) / 25., p.y / 2.6 + 9.)) - .75;
+  return vec2(p.x + 46. * tear * over / (over + 30.), p.y - slant * sign(side) * over * over / (over + 30.));
+}
+
 // Moon and clouds over the sky c. The thicker the cloud in front of the moon, the softer its edge and the
 // paler its seas, and the more of its light spreads around
 vec3 moonAndClouds(vec3 c, vec2 u) {
   vec2 q = u - MOON;
   float r = length(q), zone = smoothstep(92., 45., length(q * vec2(.62, 1.35)));
-  if (zone <= 0.) return c;
 
   // Far clouds drown in the haze over the horizon, the dark ones first
   vec2 p = far(u);
   float high = HORIZON - u.y, clear = smoothstep(4., 34., high);
-  float h = haze(p) * mix(.5, 1., clear), a = torn(p) * clear, z = scraps(p) * smoothstep(16., 46., high);
+  float h = haze(p) * mix(.5, 1., clear), a = torn(level(p, .14)) * clear, z = scraps(level(p, .08)) * smoothstep(16., 46., high);
+
+  // Low and far to the side the perspective draws them into thin rays: there they melt into the haze
+  float rays = 1. - smoothstep(2.6, 5.2, abs(q.x) / max(high, 1.));
+  a *= rays;
+  z *= rays;
 
   // Volume: the side turned to the moon is lit, the one behind the thick part is in the shade
-  float side = r > 1. ? clamp((torn(far(u - q / r * min(r, 2.6))) * clear - a) * .9, -.8, .8) : 0.;
+  float side = r > 1. ? clamp((torn(level(far(u - q / r * min(r, 2.6)), .14)) * clear * rays - a) * .9, -.8, .8) : 0.;
   side *= smoothstep(4., 16., r);
 
   // Light spread by the cloud: thin cloud flares up, thick cloud puts it out
@@ -102,6 +109,14 @@ vec3 moonAndClouds(vec3 c, vec2 u) {
   float flare = .46 * near + .26 * wide, live = mix(1.25, .55, smoothstep(.5, 2.6, veil));
   float lit = (h * .55 + a * (1. - .8 * side)) * exp(-.75 * a - 1.1 * z) * flare * live + .10 * z * exp(-z) * flare;
   vec3 back = c * exp(-(.10 * h + .22 * a + .32 * z) * zone) + .012 * a * exp(-.5 * a) * zone;
+
+  // The same clouds on their way from the moon: its light leaves them, they go on as dim grey shapes, a little
+  // lit by the snow and the city below, the side turned to the moon the longest
+  float gone = 1. - zone;
+  float moonlit = exp(-r / 85.);
+  vec3 body = vec3(.070, .078, .094) * (1. - .35 * side) + vec3(.10, .108, .12) * moonlit * (1. - .8 * side) * exp(-.5 * a);
+  back = mix(back, body, (1. - exp(-.95 * a)) * gone);
+  back = mix(back, vec3(.040, .045, .055) + .05 * moonlit, (1. - exp(-1.1 * z)) * gone);
 
   float soft = 1. - exp(-.75 * mix(h + a + z, veil, .5)), w = mix(.45, 4.2, soft * soft);
   float disc = 1. - smoothstep(R - w, R + w, r);
@@ -122,8 +137,8 @@ void main() {
   vec3 tree = texelFetch(map, ivec2(px), 0).rgb;
   float dist = metres(tree.b);
 
-  blow = 1. + .22 * sin(.31 * t) + .13 * sin(.47 * t + 1.);
-  gone = t - .71 * cos(.31 * t) - .277 * cos(.47 * t + 1.);
+  blow = windNow();
+  gone = windWay();
 
   // Four samples in a row (Catmull-Rom): the picture stays sharp at a shift by a part of a pixel
   float dx = lean(tree, u, dist, scale);
@@ -153,7 +168,19 @@ void main() {
     c *= mix(vec3(1), texture(lamp, l).rgb, dark);
 
   // Open sky; the houses (252 of 255) stand in front of the clouds
-  if (tree.b > .995) c = moonAndClouds(c, u);
+  // The wall hides the sky higher than this
+  if (tree.b > .995 && u.y > 264.) {
+    // The stars are dimmer while it snows. Not the haze at the horizon: it also lies around the far tree tops,
+    // where this branch does not come, and a light rim would stand around them
+    c = mix(c, min(c, vec3(.11, .12, .14)), .75 * smoothstep(12., 40., HORIZON - u.y));
+    c = cloudEdge(farClouds(c, u), u);
+    c = moonAndClouds(c, u);
+  } else {
+    // Falling snow far away is only a veil, a little uneven; the farther, the thicker
+    float gusty = .75 + .5 * noise(vec2((u.x + 9. * gone) / 110., u.y / 60. - .05 * t));
+    float far = 1. - exp(-min(dist, 5000.) / SNOW_VEIL * gusty);
+    c = mix(c, vec3(.105, .115, .135), far);
+  }
 
   color = vec4(c + (hash(px) - .5) / 255., 1);
 }

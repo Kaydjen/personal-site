@@ -5,7 +5,6 @@
 // makes it stutter.
 import { planeSizes, planeSrcset } from '../lib/plane';
 import MoonShade from './MoonShade.astro';
-import Snow from './Snow.astro';
 import WallPictures from './WallPictures.astro';
 import WindowView from './WindowView.astro';
 
@@ -16,7 +15,6 @@ const files = import.meta.glob<{ default: ImageMetadata }>('../assets/scene/room
   <div class="scene-plane">
     <div class="window">
       <WindowView />
-      <Snow />
     </div>
     <img class="room" srcset={planeSrcset(files, 'room')} sizes={planeSizes} alt="" />
     <MoonShade />
