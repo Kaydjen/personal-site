@@ -1,0 +1,91 @@
+---
+// The words of the pictures as real links. In the room the bar lies unseen exactly over the painted words; it
+// travels with the camera (see "Camera" in global.css) and stays at the top of the screen as the tab bar.
+import { tabs } from '../data/tabs';
+---
+
+<nav class="tab-bar" aria-label="Tabs">
+  {tabs.map((tab, i) => (
+    <a href={`#${tab.id}`} style={`--i: ${i}`}>{tab.label}</a>
+  ))}
+</nav>
+
+<script>
+  const links = document.querySelectorAll<HTMLAnchorElement>('.tab-bar a');
+
+  // On the way back to the room the last tab stays marked until the bar is gone
+  function mark() {
+    if (!location.hash) return;
+    for (const link of links) {
+      if (link.hash === location.hash) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    }
+  }
+
+  for (const link of links) {
+    // Changing the tab adds no step to the history: one Back always leads out to the room
+    link.addEventListener('click', (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if (link.hash !== location.hash) location.replace(link.hash);
+    });
+  }
+
+  window.addEventListener('hashchange', mark);
+  mark();
+</script>
+
+<style>
+  /* Laid out as it stands at the end of the move, so that the letters are sharp there. The bar has no size of its
+     own and each word fades by itself: a fading layer as large as the screen slows the move down */
+  .tab-bar {
+    position: fixed;
+    top: 50dvh;
+    left: 50vw;
+    visibility: hidden;
+    transform: var(--bar-on-wall);
+    transition:
+      transform var(--camera-time) var(--camera-ease),
+      visibility 0s var(--camera-time);
+  }
+
+  :global(body:has(.tab:target)) .tab-bar {
+    visibility: visible;
+    transform: none;
+    transition: transform var(--camera-time) var(--camera-ease);
+  }
+
+  /* Words of the painting: 22.5 units high, 140.25 apart. --words-y is their baseline, which lies 0.8555em
+     below the top of a line of this font. */
+  a {
+    --size: calc(22.5 * var(--camera-scale) * var(--unit));
+    --padding: calc(16 * var(--unit));
+    position: absolute;
+    left: calc((var(--i) - 1.5) * 140.25 * var(--camera-scale) * var(--unit));
+    top: calc(var(--bar-y) - 50dvh - 0.8555 * var(--size) - var(--padding));
+    padding: var(--padding);
+    translate: -50% 0;
+    font-size: var(--size);
+    line-height: 1;
+    white-space: nowrap;
+    color: #77787c;
+    opacity: 0;
+    transition:
+      color 0.25s,
+      opacity 0.15s calc(var(--camera-time) - 0.15s);
+  }
+
+  :global(body:has(.tab:target)) a {
+    opacity: 1;
+    transition-delay: 0s;
+  }
+
+  a:hover,
+  a:focus-visible {
+    color: #b4b6ba;
+  }
+
+  a[aria-current] {
+    color: #e6e8ec;
+  }
+</style>

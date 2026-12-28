@@ -3,6 +3,7 @@
 // own component and can be changed or taken out alone; this file only says what lies where.
 // The room is a picture rendered in Blender: walls, person, pictures in their boxes and the unlit garlands
 // share one light.
+import floorBelow from '../assets/scene/floor-below.png';
 import { planeSizes, planeSrcset } from '../lib/plane';
 import MoonShade from './MoonShade.astro';
 import WallPictures from './WallPictures.astro';
@@ -19,6 +20,7 @@ const files = import.meta.glob<{ default: ImageMetadata }>('../assets/scene/room
     <img class="room" srcset={planeSrcset(files, 'room')} sizes={planeSizes} alt="" />
     <MoonShade />
     <WallPictures />
+    <img class="floor-below" src={floorBelow.src} alt="" />
   </div>
 </div>
 
@@ -29,7 +31,7 @@ const files = import.meta.glob<{ default: ImageMetadata }>('../assets/scene/room
     container-type: size;
     width: 100%;
     height: 100%;
-    background: #040405;
+    background: var(--dark);
   }
 
   .scene-plane {
@@ -47,6 +49,16 @@ const files = import.meta.glob<{ default: ImageMetadata }>('../assets/scene/room
     inset: 0;
     width: 100%;
     height: 100%;
+  }
+
+  /* The floor goes on below the plane, into the dark: never seen in the room, only when the camera goes down
+     (global.css). A tiny stretched picture: a CSS gradient here slows the move down in Firefox */
+  .floor-below {
+    position: absolute;
+    top: calc(100% - 1px);
+    left: 0;
+    width: 100%;
+    height: 18%;
   }
 
   /* The part of the plane behind the glass: x 0..660, y 240..690 */

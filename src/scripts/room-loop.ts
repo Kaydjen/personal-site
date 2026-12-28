@@ -2,7 +2,7 @@
 // is open and while the camera moves, so that the move gets all the power of the computer.
 type Step = (dt: number) => void;
 
-const CAMERA_MOVE = 1100; // ms, a little longer than the transition in global.css
+const CAMERA_MOVE = 600; // ms, a little longer than --camera-time in global.css
 
 const loops: { step: Step; interval: number; last: number }[] = [];
 const frame = document.querySelector<HTMLElement>('.scene-frame');

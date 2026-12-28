@@ -1,8 +1,10 @@
 ---
-// Placeholder tabs. The address (#projects, #music, ...) shows one over the scene after the camera move.
+// Placeholder tabs. The address (#projects, #music, ...) shows one after the camera move, under TabBar.astro.
+// The room goes dark behind them.
 import { tabs } from '../data/tabs';
 ---
 
+<div class="dark"></div>
 {tabs.map((tab) => (
   <section id={tab.id} class="tab">
     <h1>{tab.label}</h1>
@@ -10,24 +12,38 @@ import { tabs } from '../data/tabs';
 ))}
 
 <style>
+  .dark {
+    position: fixed;
+    inset: 0;
+    background: var(--dark);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--camera-time) ease-in-out;
+  }
+
+  /* Also keeps the pictures that pass under the pointer from lighting up */
+  :global(body:has(.tab:target)) .dark {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
   .tab {
     position: fixed;
     inset: 0;
     display: grid;
     place-items: center;
-    background: #0b0b0d;
     opacity: 0;
     visibility: hidden;
     transition:
-      opacity 0.3s,
-      visibility 0.3s;
+      opacity 0.15s,
+      visibility 0.15s;
   }
 
   .tab:target {
     opacity: 1;
     visibility: visible;
-    transition-duration: 0.45s;
-    transition-delay: 0.65s;
+    transition-duration: 0.25s;
+    transition-delay: calc(var(--camera-time) - 0.1s);
   }
 
   h1 {
