@@ -1,0 +1,50 @@
+---
+// The first screen: the line about the site on a dark ground. The light has its centre at the bottom of the
+// screen, by the tabs, and dies away to the top, to the sides and below the screen.
+import noise from '../../assets/home/noise.png';
+import { description } from '../../data/site';
+---
+
+<div class="light" style={`--noise: url(${noise.src})`}></div>
+<header>
+  <h1>{description}</h1>
+</header>
+
+<style>
+  /* The noise hides the steps between the few dark shades */
+  .light {
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 150dvh;
+    background:
+      var(--noise),
+      radial-gradient(
+        ellipse 48vw 46dvh at 50% 96dvh,
+        var(--glow) 0%,
+        color-mix(in srgb, var(--glow) 86%, var(--background)) 20%,
+        color-mix(in srgb, var(--glow) 56%, var(--background)) 42%,
+        color-mix(in srgb, var(--glow) 24%, var(--background)) 65%,
+        color-mix(in srgb, var(--glow) 7%, var(--background)) 84%,
+        var(--background) 100%
+      );
+  }
+
+  header {
+    display: grid;
+    place-items: center;
+    height: var(--hero-height);
+    padding: 0 2rem;
+  }
+
+  h1 {
+    max-width: 30ch;
+    font-size: clamp(1.6rem, 2.1vw, 2.6rem);
+    font-weight: 700;
+    line-height: 1.5;
+    text-align: center;
+    text-wrap: balance;
+  }
+</style>

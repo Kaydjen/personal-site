@@ -1,0 +1,140 @@
+---
+// A row or a column of tabs with a pill that slides to the chosen one. Tab `x` opens the element `<name>-x`.
+// Sends the event "segment" with the id of the tab on every click, also on the tab that is already chosen.
+interface Props {
+  name: string;
+  label: string;
+  items: { id: string; label: string }[];
+  vertical?: boolean;
+}
+
+const { name, label, items, vertical = false } = Astro.props;
+---
+
+<div
+  class:list={['control', { vertical }]}
+  id={name}
+  role="tablist"
+  aria-label={label}
+  aria-orientation={vertical ? 'vertical' : 'horizontal'}
+>
+  <span class="pill"></span>
+  {items.map((item, i) => (
+    <button
+      type="button"
+      role="tab"
+      data-id={item.id}
+      aria-controls={`${name}-${item.id}`}
+      aria-selected={i === 0 ? 'true' : 'false'}
+      tabindex={i === 0 ? 0 : -1}
+    >
+      {item.label}
+    </button>
+  ))}
+</div>
+
+<script>
+  for (const control of document.querySelectorAll<HTMLElement>('.control')) {
+    const tabs = [...control.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+
+    function placePill() {
+      const tab = tabs.find((tab) => tab.ariaSelected === 'true')!;
+      control.style.setProperty('--x', `${tab.offsetLeft}px`);
+      control.style.setProperty('--y', `${tab.offsetTop}px`);
+      control.style.setProperty('--w', `${tab.offsetWidth}px`);
+      control.style.setProperty('--h', `${tab.offsetHeight}px`);
+    }
+
+    function choose(chosen: HTMLButtonElement) {
+      for (const tab of tabs) {
+        tab.ariaSelected = String(tab === chosen);
+        tab.tabIndex = tab === chosen ? 0 : -1;
+      }
+      placePill();
+      control.dispatchEvent(new CustomEvent('segment', { detail: chosen.dataset.id }));
+    }
+
+    for (const tab of tabs) tab.addEventListener('click', () => choose(tab));
+
+    control.addEventListener('keydown', (event) => {
+      const at = tabs.indexOf(document.activeElement as HTMLButtonElement);
+      const to = {
+        ArrowRight: at + 1,
+        ArrowDown: at + 1,
+        ArrowLeft: at - 1,
+        ArrowUp: at - 1,
+        Home: 0,
+        End: tabs.length - 1,
+      }[event.key];
+      if (at < 0 || to === undefined) return;
+      event.preventDefault();
+      const tab = tabs[(to + tabs.length) % tabs.length];
+      tab.focus({ preventScroll: true });
+      choose(tab);
+    });
+
+    // Also places the pill for the first time and when the font arrives
+    new ResizeObserver(placePill).observe(control);
+  }
+</script>
+
+<style>
+  .control {
+    position: relative;
+    display: inline-flex;
+    gap: 0.25rem;
+    padding: 0.3rem;
+    border-radius: 0.9rem;
+    background: var(--control);
+  }
+
+  .vertical {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .pill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--w, 0);
+    height: var(--h, 0);
+    border-radius: 0.65rem;
+    background: var(--control-active);
+    transform: translate(var(--x, 0), var(--y, 0));
+    transition:
+      transform 0.35s cubic-bezier(0.3, 0, 0.1, 1),
+      width 0.35s cubic-bezier(0.3, 0, 0.1, 1);
+  }
+
+  button {
+    position: relative;
+    padding: 0.55rem 1.15rem;
+    border: 0;
+    border-radius: 0.65rem;
+    background: none;
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color 0.25s;
+  }
+
+  .vertical button {
+    padding: 0.55rem 0.8rem;
+    font-size: 0.82rem;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  button:hover,
+  button[aria-selected='true'] {
+    color: var(--foreground);
+  }
+
+  button:focus-visible {
+    outline: 1px solid var(--muted);
+    outline-offset: -1px;
+  }
+</style>

@@ -1,5 +1,6 @@
 ---
 import { Font } from 'astro:assets';
+import { description } from '../data/site';
 import '../styles/global.css';
 ---
 
@@ -12,15 +13,9 @@ import '../styles/global.css';
     <meta name="darkreader-lock" />
     <link rel="icon" href="/favicon.ico" />
     <title>₍^..^₎⟆</title>
-    <meta
-      name="description"
-      content="A small corner of the web shaped by the things I build, listen to, read, and care about ₍^..^₎⟆ "
-    />
+    <meta name="description" content={description} />
     <meta property="og:title" content="₍^..^₎⟆" />
-    <meta
-      property="og:description"
-      content="A small corner of the web shaped by the things I build, listen to, read, and care about ₍^..^₎⟆ "
-    />
+    <meta property="og:description" content={description} />
     <Font cssVariable="--font-source-code-pro" preload />
   </head>
   <body>

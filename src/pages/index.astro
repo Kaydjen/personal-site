@@ -1,0 +1,116 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Hero from '../components/home/Hero.astro';
+import Projects from '../components/home/Projects.astro';
+import SegmentedControl from '../components/home/SegmentedControl.astro';
+import { sections } from '../data/sections';
+---
+
+<Layout>
+  <main>
+    <Hero />
+    <span class="first-screen"></span>
+    <div class="bar">
+      <SegmentedControl name="section" label="Sections" items={sections} />
+    </div>
+    {sections.map(({ id, label }, i) => (
+      <section id={`section-${id}`} role="tabpanel" aria-label={label} hidden={i > 0}>
+        {id === 'projects' ? <Projects /> : <h2>{label}</h2>}
+      </section>
+    ))}
+  </main>
+</Layout>
+
+<script>
+  import { scrollPage } from '../scripts/scroll';
+
+  const bar = document.querySelector<HTMLElement>('.bar')!;
+  const panels = document.querySelectorAll<HTMLElement>('main > section');
+
+  document.getElementById('section')!.addEventListener('segment', (event) => {
+    const { detail: id } = event as CustomEvent<string>;
+    for (const panel of panels) panel.hidden = panel.id !== `section-${id}`;
+    // What lies right below the first screen comes right below the tabs
+    const top = innerHeight - bar.offsetHeight;
+    if (scrollY > top) scrollTo(0, top);
+    else scrollPage(top);
+  });
+
+  // When the content starts to pass under the tabs, they get a ground, so that it goes away under them
+  new IntersectionObserver(([edge]) => bar.classList.toggle('covering', !edge.isIntersecting)).observe(
+    document.querySelector('.first-screen')!,
+  );
+</script>
+
+<style>
+  main {
+    --bar-height: 5.5rem;
+    --bar-bottom: 4dvh;
+    --hero-height: calc(100dvh - var(--bar-height) - var(--bar-bottom));
+    position: relative;
+    isolation: isolate;
+  }
+
+  .bar {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    display: grid;
+    place-items: center;
+    height: var(--bar-height);
+    pointer-events: none;
+  }
+
+  .bar > :global(*) {
+    pointer-events: auto;
+  }
+
+  .bar::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 -1.5rem;
+    background: linear-gradient(var(--background) 70%, transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .covering::before {
+    opacity: 1;
+  }
+
+  /* Leaves the screen when the content below it has come under the tabs */
+  .first-screen {
+    position: absolute;
+    top: 0;
+    width: 1px;
+    height: calc(100dvh - var(--bar-height) + 0.75rem);
+  }
+
+  /* As tall as the screen at least, so that the tabs stay at the top whatever is open */
+  section {
+    min-height: calc(100dvh + var(--bar-bottom) - var(--bar-height));
+    padding: calc(var(--bar-bottom) + 1rem) 0 8rem;
+    animation: appear 0.35s ease-out;
+  }
+
+  section[hidden] {
+    display: none;
+  }
+
+  section :global(.viewer) {
+    scroll-margin-top: calc(var(--bar-height) + 1rem);
+  }
+
+  h2 {
+    padding-top: 30dvh;
+    font-size: 1.6rem;
+    text-align: center;
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+</style>

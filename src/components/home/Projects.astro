@@ -1,0 +1,220 @@
+---
+// The list of projects on the left, one project at a time on the right: its media in the common 16:9 frame, its
+// links and its README below. Everything comes from src/content/projects.
+import { getCollection, render } from 'astro:content';
+import { getImage } from 'astro:assets';
+import SegmentedControl from './SegmentedControl.astro';
+
+const videos = import.meta.glob<string>('../../content/projects/*/*.mp4', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+});
+
+const entries = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const projects = await Promise.all(
+  entries.map(async (entry) => {
+    const { video, poster, image } = entry.data;
+    // An SVG goes out as it is, it may be animated
+    const picture = image && (image.format === 'svg' ? image : await getImage({ src: image, width: 1920 }));
+    return {
+      id: entry.id,
+      ...entry.data,
+      video: video && videos[`../../content/projects/${entry.id}/${video.replace('./', '')}`],
+      poster: poster?.src,
+      picture: picture?.src,
+      Content: (await render(entry)).Content,
+    };
+  }),
+);
+---
+
+<div class="projects">
+  <div class="list">
+    <SegmentedControl
+      name="project"
+      label="Projects"
+      items={projects.map(({ id }) => ({ id, label: id }))}
+      vertical
+    />
+  </div>
+
+  <div class="viewer">
+    <div class="frame" style={`--surface: ${projects[0].surface}`}>
+      {projects.map(({ id, surface, video, poster, picture }, i) => (
+        <div class="media" data-project={id} data-surface={surface} hidden={i > 0}>
+          {video ? (
+            <video src={video} poster={poster} aria-label={id} muted loop playsinline preload="none" />
+          ) : picture ? (
+            <img src={picture} alt={id} loading="lazy" />
+          ) : (
+            <p>{id}</p>
+          )}
+        </div>
+      ))}
+    </div>
+
+    {projects.map(({ id, links, Content }, i) => (
+      <article id={`project-${id}`} role="tabpanel" aria-label={id} data-project={id} hidden={i > 0}>
+        <p class="links">
+          {links.map(({ label, url }) => <a href={url}>{label}</a>)}
+        </p>
+        <div class="readme">
+          <Content />
+        </div>
+      </article>
+    ))}
+  </div>
+</div>
+
+<script>
+  import '../../scripts/project-viewer';
+</script>
+
+<style>
+  .projects {
+    display: grid;
+    grid-template-columns: minmax(18rem, 1fr) minmax(0, 60rem) minmax(1.5rem, 1fr);
+  }
+
+  .list {
+    position: sticky;
+    top: calc(var(--bar-height) + 1rem);
+    align-self: start;
+    justify-self: end;
+    margin-right: 2.5rem;
+  }
+
+  /* The frame stays in its place and only its colour passes from one project to the next; the media and the text
+     fade over it (project-viewer.ts). So a dark project never goes through a light page, or a light one through a
+     dark page. */
+  .frame {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 0.9rem;
+    background-color: var(--surface);
+    transition:
+      background-color 0.65s ease-in-out,
+      opacity 0.45s;
+  }
+
+  .media {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template: 100% / 100%;
+    place-items: center;
+  }
+
+  .media video,
+  .media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .media p {
+    font-size: 1.9rem;
+    font-weight: 700;
+  }
+
+  .media,
+  article {
+    transition: opacity 0.45s ease-out;
+  }
+
+  .changing .media,
+  .changing article,
+  .changing.far .frame {
+    opacity: 0;
+    transition: opacity 0.2s ease-in;
+  }
+
+  [hidden] {
+    display: none;
+  }
+
+  .links {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    padding: 1.5rem 0 3rem;
+    font-weight: 600;
+  }
+
+  a,
+  .readme :global(a) {
+    text-decoration: underline;
+    text-decoration-color: var(--muted);
+    text-underline-offset: 0.3em;
+    transition: text-decoration-color 0.2s;
+  }
+
+  a:hover,
+  .readme :global(a:hover) {
+    text-decoration-color: var(--accent);
+  }
+
+  .readme {
+    line-height: 1.7;
+    overflow-wrap: break-word;
+  }
+
+  .readme :global(:is(p, ul, ol, pre, table, h2, h3)) {
+    margin-bottom: 1.25rem;
+  }
+
+  .readme :global(:is(h2, h3)) {
+    margin-top: 2.5rem;
+    font-size: 1.35rem;
+    line-height: 1.4;
+  }
+
+  .readme > :global(:first-child),
+  .readme > :global(div:first-child > :first-child) {
+    margin-top: 0;
+  }
+
+  .readme :global(:is(ul, ol)) {
+    padding-left: 1.5rem;
+  }
+
+  .readme :global(hr) {
+    margin: 2.5rem 0;
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .readme :global(img) {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
+    border-radius: 0.4rem;
+  }
+
+  .readme :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  /* Pictures side by side get equal shares, whatever their captions are */
+  .readme :global(table:has(img)) {
+    table-layout: fixed;
+  }
+
+  .readme :global(:is(th, td)) {
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--line);
+  }
+
+  .readme :global(:is(code, kbd)) {
+    padding: 0.15em 0.4em;
+    border-radius: 0.35em;
+    background: var(--control);
+    font: inherit;
+    font-size: 0.9em;
+  }
+</style>

@@ -7,6 +7,8 @@ export default defineConfig({
       provider: fontProviders.google(),
       name: 'Source Code Pro',
       cssVariable: '--font-source-code-pro',
+      weights: ['400 700'],
+      styles: ['normal'],
     },
   ],
 });

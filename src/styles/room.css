@@ -1,0 +1,40 @@
+:root {
+  --dark: #040405;
+}
+
+main.scene {
+  position: relative;
+  width: 100%;
+  max-width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--dark);
+}
+
+/* Camera. While a tab is the address, the camera stands closer and lower: the words of the pictures come to the
+   top of the screen and the dark wall under them becomes the page; Back moves it out. There is one place for all
+   the tabs. TabBar.astro makes the same move backwards, from the wall to its own place.
+   Lengths are in units of the 1440x900 plane, from its centre: --words-x, --words-y = the middle of the row of
+   words and its baseline. */
+:root {
+  --unit: calc(max(100vw, 160dvh) / 1440);
+  --camera-time: 0.5s;
+  --camera-ease: cubic-bezier(0.6, 0, 0.2, 1);
+  --camera-scale: 1.5;
+  --words-x: 171;
+  --words-y: 131.67;
+  --bar-y: calc(60 * var(--unit));
+  --camera-x: calc(-1 * var(--camera-scale) * var(--words-x) * var(--unit));
+  --camera-y: calc(var(--bar-y) - 50dvh - var(--camera-scale) * var(--words-y) * var(--unit));
+  --bar-on-wall: translate(calc(-1 * var(--camera-x) / var(--camera-scale)), calc(-1 * var(--camera-y) / var(--camera-scale)))
+    scale(calc(1 / var(--camera-scale)));
+}
+
+main.scene > .scene-frame {
+  transition: transform var(--camera-time) var(--camera-ease);
+  will-change: transform;
+}
+
+body:has(.tab:target) .scene-frame {
+  transform: translate(var(--camera-x), var(--camera-y)) scale(var(--camera-scale));
+}
