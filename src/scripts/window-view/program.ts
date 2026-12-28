@@ -21,6 +21,7 @@ precision highp int;
 #define SNOW_WIND ${num(snow.wind)}
 #define SNOW_GLIDE ${num(snow.glide)}
 #define SNOW_LIGHT ${num(snow.light)}
+#define COLD ${num(settings.cold)}
 #define FLAKES ${snow.flakes}
 #define GRAIN ${snow.grain}
 #define LAMP_GRAIN ${snow.lampGrain}
@@ -28,6 +29,12 @@ const vec2 MOON = vec2(${num(moon.x)}, ${num(moon.y)});
 const float R = ${num(moon.radius)};
 // Units of the scene in the width of the view; the camera of the room
 const float VIEW = 660., FOCUS = 1213.1, CENTER = 617.5, HORIZON = 358., EYE = 36.;
+
+// Takes a part of the blue out of cold colours, their brightness stays
+vec3 calm(vec3 c) {
+  float cold = clamp((c.b - c.r) / max(c.b, .001) * 6., 0., 1.);
+  return mix(c, vec3(dot(c, vec3(.2126, .7152, .0722))), (1. - COLD) * cold);
+}
 
 float metres(float v) {
   return pow(10., v * 255. / 250. * 4.);

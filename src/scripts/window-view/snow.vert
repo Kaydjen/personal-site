@@ -90,7 +90,7 @@ void main() {
     colour = vec3(1., .84, .62);
   }
 
-  tint = vec4(colour, 1) * min(light, 1.);
+  tint = vec4(calm(colour), 1) * min(light, 1.);
   look = vec4(cos(tilt), sin(tilt), mix(.5, 1., face), 2. * gl_PointSize / drawn);
   lobes = 6.2832 * vec3(c.w, a.z, b.x) + vec3(.25 * turn.y, 0, 0);
   gl_Position = light > .004 ? vec4(u.x / VIEW * 2. - 1., 1. - (u.y - 240.) / 450. * 2., 0, 1) : vec4(2, 2, 2, 1);

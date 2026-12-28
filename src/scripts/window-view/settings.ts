@@ -18,6 +18,10 @@ export const settings = {
   /** Pace of the clouds against the rest */
   cloudPace: 0.68,
 
+  /** How much of the blue of the night stays, 0..1. The light in the room has the same colour: a change needs
+      new pictures of the room and new still pictures. Warm lamps and the moon keep theirs. */
+  cold: 0.6,
+
   /** Middle and radius of the moon, in units of the scene */
   moon: { x: 298, y: 320, radius: 7.4 },
   /** The largest part of the moonlight that a cloud takes from the room */

@@ -184,5 +184,5 @@ void main() {
     c = mix(c, vec3(.105, .115, .135), far);
   }
 
-  color = vec4(c + (hash(px) - .5) / 255., 1);
+  color = vec4(calm(c) + (hash(px) - .5) / 255., 1);
 }
