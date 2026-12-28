@@ -231,6 +231,14 @@
       fill="url(#sill-back-fill)"
     />
 
+    <!-- Moonlight along the sill, brightest in line with the moon -->
+    <linearGradient id="moon-sill" gradientUnits="userSpaceOnUse" x1="150" y1="0" x2="574" y2="0">
+      <stop offset="0" stop-color="#8fa6cc" stop-opacity="0.20" />
+      <stop offset="0.36" stop-color="#8fa6cc" stop-opacity="0.24" />
+      <stop offset="1" stop-color="#8fa6cc" stop-opacity="0.06" />
+    </linearGradient>
+    <polygon points="50,745.7 232.5,621 574.5,621 574.5,598.7 162.2,598.7 50,658" fill="url(#moon-sill)" />
+
     <!-- Subtle architectural corner seams -->
     <g class="room-seams" fill="none">
       <line x1="232.5" y1="163" x2="1207.5" y2="163" />

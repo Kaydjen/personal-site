@@ -1,0 +1,23 @@
+---
+// The person and the sill without the moonlight, over the moonlit ones of the room picture. Seen as much as
+// --moonlight-lost says (0..1, set by the view behind the window; without it the moonlight stays).
+import { planeSizes, planeSrcset } from '../lib/plane';
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/scene/window/shade-*.avif', { eager: true });
+---
+
+<img class="shade" srcset={planeSrcset(files, 'shade')} sizes={planeSizes} alt="" />
+
+<style>
+  /* The part of the plane that the picture covers: x 48..576, y 450..750 */
+  .shade {
+    position: absolute;
+    left: calc(100% * 48 / 1440);
+    top: calc(100% * 450 / 900);
+    width: calc(100% * 528 / 1440);
+    height: calc(100% * 300 / 900);
+    pointer-events: none;
+    opacity: var(--moonlight-lost, 0);
+    will-change: opacity;
+  }
+</style>
