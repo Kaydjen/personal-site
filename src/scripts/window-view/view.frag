@@ -97,11 +97,13 @@ vec3 moonAndClouds(vec3 c, vec2 u) {
 
   // Low and far to the side the perspective draws them into thin rays: there they melt into the haze
   float rays = 1. - smoothstep(2.6, 5.2, abs(q.x) / max(high, 1.));
-  a *= rays;
-  z *= rays;
+  // Under the moon the near ones thin out and leave the look open to the far banks behind them
+  float open = rays * mix(1., .4, smoothstep(R + 1., R + 14., u.y - MOON.y));
+  a *= open;
+  z *= open;
 
   // Volume: the side turned to the moon is lit, the one behind the thick part is in the shade
-  float side = r > 1. ? clamp((torn(level(far(u - q / r * min(r, 2.6)), .14)) * clear * rays - a) * .9, -.8, .8) : 0.;
+  float side = r > 1. ? clamp((torn(level(far(u - q / r * min(r, 2.6)), .14)) * clear * open - a) * .9, -.8, .8) : 0.;
   side *= smoothstep(4., 16., r);
 
   // Light spread by the cloud: thin cloud flares up, thick cloud puts it out
